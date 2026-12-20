@@ -17,11 +17,11 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - **Lolos jika:** user baru otomatis punya `profiles`; non-admin ditolak di `/admin` meski akses URL langsung. — terverifikasi 2026-12-20 (lihat `docs/fitur/auth-layout.md`).
 
 ## Fase 2 — Simulasi CAT
-- [ ] Dashboard: list tryout, premium terkunci, skeleton & empty state
-- [ ] Halaman CAT: timer dari server, grid nomor, navigasi keyboard, antrean jawaban serial + status simpan, deteksi tab ganda
-- [ ] Selesai: tunggu antrean kosong → `selesaikan_tryout` (idempoten)
-- [ ] Halaman hasil: skor vs ambang batas
-- **Lolos jika:** klik cepat 20x tetap menyimpan jawaban terakhir; offline 10 detik lalu online tidak kehilangan jawaban; refresh melanjutkan; waktu habis menutup sesi; klik "Selesai" dobel tidak menghitung dobel.
+- [x] Dashboard: list tryout, premium terkunci, skeleton & empty state (2026-12-20)
+- [x] Halaman CAT: timer dari server, grid nomor, navigasi keyboard, antrean jawaban serial + status simpan, deteksi tab ganda (2026-12-20)
+- [x] Selesai: tunggu antrean kosong → `selesaikan_tryout` (idempoten) (2026-12-20)
+- [x] Halaman hasil: skor vs ambang batas (2026-12-20)
+- **Lolos jika:** klik cepat 20x tetap menyimpan jawaban terakhir; offline 10 detik lalu online tidak kehilangan jawaban; refresh melanjutkan; waktu habis menutup sesi; klik "Selesai" dobel tidak menghitung dobel. — terverifikasi 2026-12-20: lint, typecheck, build lolos + 6 uji unit `lib/answer-queue.ts`. **Uji manual browser end-to-end menunggu akun peserta + data tryout/soal uji** (lihat `docs/fitur/cat.md`).
 
 ## Fase 3 — Pembayaran Lynk
 - [ ] Tombol beli (anti dobel klik) → modal "Bayar pakai email yang sama: {email}" → checkout Lynk
