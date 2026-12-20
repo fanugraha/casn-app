@@ -1,0 +1,47 @@
+# PROGRESS
+
+Centang per fitur selesai; tambahkan tanggal + catatan singkat.
+
+## Fase 0 — Setup
+- [x] Next.js + library UI owner + Zod + `@supabase/ssr` (2026-12-20)
+- [x] `lib/env.ts`, security headers, `.env.example` (2026-12-20)
+- [x] Skema ke `supabase/migrations/`, generate types (2026-12-20)
+- [x] `README.md`, `CHANGELOG.md`, `docs/` (PROGRESS berisi checklist fase 0–6) (2026-12-20)
+- [ ] `git init`, `.gitignore`, commit awal, push (commit belum di-push: remote belum ada)
+- **Lolos jika:** build sukses, konek Supabase, header keamanan terpasang.
+
+## Fase 1 — Auth & Layout
+- [ ] Daftar/login email+password dan Google (rate limit + CAPTCHA aktif)
+- [ ] Middleware: peserta wajib login, `/admin` wajib admin (cek server)
+- [ ] Layout peserta + badge premium
+- **Lolos jika:** user baru otomatis punya `profiles`; non-admin ditolak di `/admin` meski akses URL langsung.
+
+## Fase 2 — Simulasi CAT
+- [ ] Dashboard: list tryout, premium terkunci, skeleton & empty state
+- [ ] Halaman CAT: timer dari server, grid nomor, navigasi keyboard, antrean jawaban serial + status simpan, deteksi tab ganda
+- [ ] Selesai: tunggu antrean kosong → `selesaikan_tryout` (idempoten)
+- [ ] Halaman hasil: skor vs ambang batas
+- **Lolos jika:** klik cepat 20x tetap menyimpan jawaban terakhir; offline 10 detik lalu online tidak kehilangan jawaban; refresh melanjutkan; waktu habis menutup sesi; klik "Selesai" dobel tidak menghitung dobel.
+
+## Fase 3 — Pembayaran Lynk
+- [ ] Tombol beli (anti dobel klik) → modal "Bayar pakai email yang sama: {email}" → checkout Lynk
+- [ ] Halaman menunggu: Realtime `profiles` + fallback polling → redirect saat aktif
+- [ ] Setup webhook (deploy, isi URL & secret, sesuaikan field payload, validasi Zod)
+- **Lolos jika:** transaksi tes mengaktifkan premium otomatis; webhook dikirim 2x tidak dobel; signature palsu ditolak 401; bayar dulu baru daftar tetap aktif.
+
+## Fase 4 — Pembahasan & Tawaran
+- [ ] Pembahasan (konten tersanitasi, watermark email, gambar via signed URL)
+- [ ] Tawaran berbasis skor di halaman hasil (non-premium)
+- [ ] Riwayat pengerjaan
+- **Lolos jika:** non-premium tidak bisa melihat pembahasan walau menebak URL atau memanggil RPC langsung.
+
+## Fase 5 — Admin
+- [ ] CRUD soal + gambar; cek konflik `updated_at`
+- [ ] Import CSV/Excel (validasi Zod, preview, laporan baris gagal)
+- [ ] Susun tryout; transaksi (Realtime, terapkan manual `perlu_cek`); user; pengaturan
+- **Lolos jika:** tryout 110 soal dari 1 CSV; dua admin edit soal sama → yang kedua diminta muat ulang.
+
+## Fase 6 — Landing & Rilis
+- [ ] Landing, Syarat & Ketentuan, Refund, Kontak, SEO dasar
+- [ ] Audit akhir: `npm audit`, cek RLS dengan akun peserta (coba `select` soal → harus gagal), cek header keamanan
+- [ ] Uji alur penuh; CHANGELOG → `v1.0.0`, tag `v1.0.0`

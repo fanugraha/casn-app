@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web Tryout SKD CPNS
 
-## Getting Started
+Simulasi CAT SKD CPNS: 1 tryout gratis + 1 paket berbayar **Paket Lengkap** (sekali bayar, aktif sampai tanggal tetap) via Lynk.id.
 
-First, run the development server:
+Baca `AGENTS.md` sebelum menulis kode.
+
+## Stack
+
+| Bagian | Pilihan |
+|---|---|
+| Web | Next.js 16 (App Router) + TypeScript strict |
+| Styling | Tailwind CSS v4 + token desain owner (`app/globals.css`) |
+| Validasi | Zod |
+| DB & Auth | Supabase (`@supabase/ssr`) |
+| Webhook | Supabase Edge Function (Deno) |
+| Deploy | Vercel + Supabase |
+
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local   # isi nilainya
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment wajib (divalidasi Zod di `lib/env.ts`, app gagal start bila kosong):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_LYNK_CHECKOUT_URL=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Secret Supabase Edge Function (hanya di Supabase, jangan di file/commit):
 
-## Learn More
+```bash
+supabase secrets set LYNK_MERCHANT_KEY=<merchant key Lynk>
+supabase secrets set LYNK_EVENT_SUKSES=<nama event pembayaran sukses>
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Perintah
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Perintah | Fungsi |
+|---|---|
+| `npm run dev` | Jalankan lokal |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Cek tipe TypeScript |
+| `npm run build` | Build produksi |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+- Skema & RLS & RPC: `supabase/migrations/0001_schema.sql` (sumber kebenaran; perubahan = migration baru).
+- Terapkan: `supabase link --project-ref <ref>` lalu `supabase db push`.
+- Generate tipe: `supabase gen types typescript --project-id <ref> --schema public > types/database.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Struktur
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  (public)/        landing, login, daftar, syarat, refund, kontak
+  (peserta)/       dashboard, tryout/[sesiId], hasil/[sesiId], pembahasan/[sesiId], riwayat, menunggu-pembayaran
+  admin/           soal, tryout, transaksi, user, pengaturan
+components/ui-ext/ komponen tambahan mengikuti token desain owner
+lib/env.ts         validasi env (Zod)
+types/database.ts  hasil `supabase gen types`
+supabase/          migrations/, functions/lynk-webhook/
+docs/              PROGRESS.md, KEPUTUSAN.md, IDE.md, fitur/
+```
+
+## Deploy webhook Lynk (Fase 3)
+
+```bash
+supabase functions deploy lynk-webhook --no-verify-jwt
+```
+
+Lalu pasang URL `https://<project-ref>.supabase.co/functions/v1/lynk-webhook` di Lynk → Settings → Integrations → Webhook. Detail di `docs/fitur/webhook-lynk.md`.
