@@ -11,10 +11,10 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - **Lolos jika:** build sukses, konek Supabase, header keamanan terpasang.
 
 ## Fase 1 — Auth & Layout
-- [ ] Daftar/login email+password dan Google (rate limit + CAPTCHA aktif)
-- [ ] Middleware: peserta wajib login, `/admin` wajib admin (cek server)
-- [ ] Layout peserta + badge premium
-- **Lolos jika:** user baru otomatis punya `profiles`; non-admin ditolak di `/admin` meski akses URL langsung.
+- [x] Daftar/login email+password dan Google — kode + server action + callback (2026-12-20). **Tertunda:** CAPTCHA ditunda owner; Google perlu Client ID/Secret di dashboard Supabase; rate limit bawaan aktif.
+- [x] Middleware (Next.js 16: `proxy.ts`): peserta wajib login, `/admin` wajib admin (cek server, ganda di proxy + layout) (2026-12-20)
+- [x] Layout peserta + badge premium (2026-12-20)
+- **Lolos jika:** user baru otomatis punya `profiles`; non-admin ditolak di `/admin` meski akses URL langsung. — terverifikasi 2026-12-20 (lihat `docs/fitur/auth-layout.md`).
 
 ## Fase 2 — Simulasi CAT
 - [ ] Dashboard: list tryout, premium terkunci, skeleton & empty state

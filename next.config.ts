@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const csp = [
   "default-src 'self'",
-  // Next.js App Router menyisipkan script inline; nonce CSP dipasang di Fase 1 lewat middleware.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // Next.js App Router menyisipkan script inline; CSP nonce menyusul (lihat docs/KEPUTUSAN.md).
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://*.supabase.co",
   "font-src 'self' data:",
