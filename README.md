@@ -61,11 +61,27 @@ app/
   (peserta)/       dashboard, tryout/[sesiId], hasil/[sesiId], pembahasan/[sesiId], riwayat, menunggu-pembayaran
   admin/           soal, tryout, transaksi, user, pengaturan
 components/ui-ext/ komponen tambahan mengikuti token desain owner
+lib/auth.ts        ambilProfil, wajibLogin, wajibAdmin, sedangPremium
+lib/actions/auth.ts server action masuk/daftar/Google/keluar
 lib/env.ts         validasi env (Zod)
+proxy.ts           guard route + refresh sesi (nama baru middleware di Next 16)
 types/database.ts  hasil `supabase gen types`
 supabase/          migrations/, functions/lynk-webhook/
 docs/              PROGRESS.md, KEPUTUSAN.md, IDE.md, fitur/
 ```
+
+## Auth (setelan dashboard Supabase)
+
+Buka Supabase Dashboard → Authentication:
+
+1. **URL Configuration** → Site URL: `http://localhost:3000` (ganti ke domain produksi saat deploy). Redirect URLs: tambahkan `http://localhost:3000/auth/callback` dan `https://<domain>/auth/callback`.
+2. **Providers → Email**: aktif (default). Konfirmasi email default aktif → butuh SMTP kustom untuk produksi (limit email bawaan 2/jam).
+3. **Providers → Google** (opsional, kode sudah siap):
+   - Google Cloud Console → APIs & Services → Credentials → Create Credentials → OAuth client ID → Web application.
+   - Authorized redirect URI: `https://yaguspdyxggdhbowjcop.supabase.co/auth/v1/callback`.
+   - Salin Client ID & Client Secret ke Supabase → Authentication → Providers → Google → Enable → Save.
+4. **Rate Limits**: biarkan aktif (default). Bisa diperketat di Authentication → Rate Limits.
+5. **CAPTCHA**: **belum dipakai** (ditunda owner). Jangan aktifkan CAPTCHA di dashboard sebelum widget + `captchaToken` ditambahkan ke kode, karena login/daftar akan ditolak.
 
 ## Deploy webhook Lynk (Fase 3)
 
