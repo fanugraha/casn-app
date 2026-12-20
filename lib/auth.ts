@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { apakahPremium } from "@/lib/premium";
 
 export type ProfilPeserta = {
   id: string;
@@ -46,8 +47,9 @@ export async function wajibAdmin(): Promise<ProfilPeserta> {
   return profil;
 }
 
-export function sedangPremium(profil: Pick<ProfilPeserta, "premium_sampai">, sekarang = new Date()) {
-  if (!profil.premium_sampai) return false;
-  const sampai = new Date(profil.premium_sampai);
-  return Number.isFinite(sampai.getTime()) && sampai > sekarang;
+export function sedangPremium(
+  profil: Pick<ProfilPeserta, "premium_sampai">,
+  sekarang = new Date(),
+) {
+  return apakahPremium(profil.premium_sampai, sekarang);
 }

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { sedangPremium, wajibLogin } from "@/lib/auth";
+import { env } from "@/lib/env";
 import { DaftarTryout } from "@/components/dashboard/DaftarTryout";
 import { DaftarTryoutSkeleton } from "@/components/dashboard/DaftarTryoutSkeleton";
+import {
+  KartuPaketLengkap,
+  KartuPaketLengkapSkeleton,
+} from "@/components/premium/KartuPaketLengkap";
 
 export const instant = false;
 
@@ -26,6 +31,15 @@ export default async function DashboardPage() {
             : "Kamu bisa mencoba 1 tryout gratis. Pilih tryout di bawah untuk mulai."}
         </p>
       </div>
+
+      {!premium ? (
+        <Suspense fallback={<KartuPaketLengkapSkeleton />}>
+          <KartuPaketLengkap
+            email={profil.email}
+            checkoutUrl={env.NEXT_PUBLIC_LYNK_CHECKOUT_URL}
+          />
+        </Suspense>
+      ) : null}
 
       <Suspense fallback={<DaftarTryoutSkeleton />}>
         <DaftarTryout userId={profil.id} premium={premium} />

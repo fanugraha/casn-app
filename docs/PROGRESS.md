@@ -24,10 +24,10 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - **Lolos jika:** klik cepat 20x tetap menyimpan jawaban terakhir; offline 10 detik lalu online tidak kehilangan jawaban; refresh melanjutkan; waktu habis menutup sesi; klik "Selesai" dobel tidak menghitung dobel. — terverifikasi 2026-12-20: lint, typecheck, build lolos + 6 uji unit `lib/answer-queue.ts`. **Uji manual browser end-to-end menunggu akun peserta + data tryout/soal uji** (lihat `docs/fitur/cat.md`).
 
 ## Fase 3 — Pembayaran Lynk
-- [ ] Tombol beli (anti dobel klik) → modal "Bayar pakai email yang sama: {email}" → checkout Lynk
-- [ ] Halaman menunggu: Realtime `profiles` + fallback polling → redirect saat aktif
-- [ ] Setup webhook (deploy, isi URL & secret, sesuaikan field payload, validasi Zod)
-- **Lolos jika:** transaksi tes mengaktifkan premium otomatis; webhook dikirim 2x tidak dobel; signature palsu ditolak 401; bayar dulu baru daftar tetap aktif.
+- [x] Tombol beli (anti dobel klik) → modal "Bayar pakai email yang sama: {email}" → checkout Lynk (2026-12-20)
+- [x] Halaman menunggu: Realtime `profiles` + fallback polling → redirect saat aktif (2026-12-20); migration `0002_realtime_profiles.sql` sudah diterapkan ke remote
+- [ ] Setup webhook (deploy, isi URL & secret, sesuaikan field payload, validasi Zod) — sebagian selesai 2026-12-20: handler divalidasi Zod, signature timing-safe diverifikasi sebelum event filter, event diabaikan 200 bila `LYNK_EVENT_SUKSES` belum diatur; sudah di-deploy `--no-verify-jwt`. Uji HTTP lolos: signature palsu 401, event valid belum diatur 200 ignored, payload/event kosong 400, GET 405, secret kosong 500. **Menunggu owner:** isi URL webhook di Lynk, kirim/isi `LYNK_MERCHANT_KEY`, klik Test URL → catat event & path payload, transaksi uji nyata.
+- **Lolos jika:** transaksi tes mengaktifkan premium otomatis; webhook dikirim 2x tidak dobel; signature palsu ditolak 401; bayar dulu baru daftar tetap aktif. — **belum lolos penuh**: 401 signature palsu, build/lint/typecheck lolos; transaksi uji, dobel kirim, dan bayar-dulu-daftar menunggu konfigurasi owner (lihat `docs/fitur/pembayaran-lynk.md`).
 
 ## Fase 4 — Pembahasan & Tawaran
 - [ ] Pembahasan (konten tersanitasi, watermark email, gambar via signed URL)
