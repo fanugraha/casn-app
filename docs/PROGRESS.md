@@ -7,7 +7,7 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [x] `lib/env.ts`, security headers, `.env.example` (2026-12-20)
 - [x] Skema ke `supabase/migrations/`, generate types (2026-12-20)
 - [x] `README.md`, `CHANGELOG.md`, `docs/` (PROGRESS berisi checklist fase 0–6) (2026-12-20)
-- [ ] `git init`, `.gitignore`, commit awal, push (commit belum di-push: remote belum ada)
+- [x] `git init`, `.gitignore`, commit awal, push — remote `github.com/fanugraha/casn-app` ditambahkan 2026-12-21; `main` + branch `ui-fase-4-6` sudah di-push.
 - **Lolos jika:** build sukses, konek Supabase, header keamanan terpasang.
 
 ## Fase 1 — Auth & Layout
