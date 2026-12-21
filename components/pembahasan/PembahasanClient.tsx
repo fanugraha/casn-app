@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
   LABEL_KATEGORI,
   type KategoriSoal,
   type SoalPembahasanContoh,
 } from "@/lib/data-contoh";
 import { Badge } from "@/components/ui-ext/Badge";
+import { Button } from "@/components/ui-ext/Button";
 import { Card } from "@/components/ui-ext/Card";
+import { TautanTombol } from "@/components/ui-ext/TautanTombol";
 import { urlGambarHttpAman } from "@/lib/gambar-soal";
 
 type Filter = "semua" | KategoriSoal;
@@ -22,9 +23,15 @@ const FILTER: { nilai: Filter; label: string }[] = [
 ];
 
 const KELAS_LINGKARAN: Record<StatusSoal, string> = {
-  benar: "border-success-600 bg-success-50 text-success-700",
-  salah: "border-danger-600 bg-danger-50 text-danger-700",
-  kosong: "border-neutral-200 bg-background text-neutral-500",
+  benar: "border-success-600/30 bg-success-50 text-success-700",
+  salah: "border-danger-600/30 bg-danger-50 text-danger-700",
+  kosong: "border-neutral-200 bg-neutral-100 text-neutral-500",
+};
+
+const LABEL_STATUS: Record<StatusSoal, string> = {
+  benar: "Benar",
+  salah: "Salah",
+  kosong: "Tidak dijawab",
 };
 
 function statusSoal(soal: SoalPembahasanContoh): StatusSoal {
@@ -32,16 +39,8 @@ function statusSoal(soal: SoalPembahasanContoh): StatusSoal {
   const dipilih = soal.opsi.find((opsi) => opsi.id === soal.opsiDipilihId);
   if (!dipilih) return "kosong";
   const nilaiMaksimal = Math.max(...soal.opsi.map((opsi) => opsi.nilai));
-  return dipilih.nilai === nilaiMaksimal && nilaiMaksimal > 0
-    ? "benar"
-    : "salah";
+  return dipilih.nilai === nilaiMaksimal && nilaiMaksimal > 0 ? "benar" : "salah";
 }
-
-const LABEL_STATUS: Record<StatusSoal, string> = {
-  benar: "Benar",
-  salah: "Salah",
-  kosong: "Tidak dijawab",
-};
 
 export function PembahasanClient({
   judul,
@@ -84,13 +83,16 @@ export function PembahasanClient({
 
   function pindah(arah: -1 | 1) {
     if (tersaring.length === 0) return;
-    const berikut =
-      (indeksAktif + arah + tersaring.length) % tersaring.length;
+    const berikut = (indeksAktif + arah + tersaring.length) % tersaring.length;
     setIdAktif(tersaring[berikut].soalId);
   }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      if (gridTerbuka) {
+        if (event.key === "Escape") setGridTerbuka(false);
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -118,12 +120,9 @@ export function PembahasanClient({
         <h2 className="text-base font-semibold text-foreground">
           Belum ada pembahasan
         </h2>
-        <Link
-          href="/riwayat"
-          className="inline-flex h-10 items-center justify-center rounded-control bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"
-        >
+        <TautanTombol href="/riwayat" size="md">
           Kembali ke riwayat
-        </Link>
+        </TautanTombol>
       </Card>
     );
   }
@@ -135,94 +134,85 @@ export function PembahasanClient({
   const jumlahSalah = hitungStatus.salah;
   const jumlahKosong = hitungStatus.kosong;
 
-  return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-sm font-medium text-brand-700">Pembahasan</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-            {judul}
-          </h1>
-          <p className="mt-1 text-xs text-neutral-500">
-            Akses peserta: <span className="break-all">{email}</span>
-          </p>
-        </div>
-        <Link
-          href="/riwayat"
-          className="inline-flex h-10 shrink-0 items-center justify-center rounded-control bg-brand-50 px-4 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-        >
-          Kembali ke riwayat
-        </Link>
+  function daftarNomor() {
+    return (
+      <div className="grid max-h-[420px] grid-cols-5 gap-2 overflow-y-auto overscroll-contain pr-1">
+        {tersaring.map((soal) => {
+          const status = statusSoal(soal);
+          const dipilih = soal.soalId === aktif.soalId;
+          return (
+            <button
+              key={soal.soalId}
+              type="button"
+              onClick={() => {
+                setIdAktif(soal.soalId);
+                setGridTerbuka(false);
+              }}
+              aria-label={`Soal ${soal.nomor}, ${LABEL_STATUS[status]}`}
+              aria-current={dipilih ? "true" : undefined}
+              className={`relative flex aspect-square items-center justify-center rounded-lg border text-sm font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${KELAS_LINGKARAN[status]} ${
+                dipilih
+                  ? "ring-2 ring-brand-500 ring-offset-2 ring-offset-background"
+                  : ""
+              }`}
+            >
+              {soal.nomor}
+            </button>
+          );
+        })}
       </div>
+    );
+  }
 
-      <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
-          <Card className="flex flex-col gap-3 p-4">
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-control bg-success-50 px-2 py-2">
-                <p className="text-lg font-semibold tabular-nums text-success-700">
-                  {jumlahBenar}
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card className="p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="mb-1 text-sm font-semibold text-brand-600">
+                  Pembahasan
                 </p>
-                <p className="text-[11px] text-success-700">Benar</p>
-              </div>
-              <div className="rounded-control bg-danger-50 px-2 py-2">
-                <p className="text-lg font-semibold tabular-nums text-danger-700">
-                  {jumlahSalah}
+                <h1 className="text-xl font-bold tracking-tight text-slate-800">
+                  {judul}
+                </h1>
+                <p className="mt-2 text-xs text-neutral-500">
+                  Akses peserta: <span className="break-all">{email}</span>
                 </p>
-                <p className="text-[11px] text-danger-700">Salah</p>
               </div>
-              <div className="rounded-control bg-neutral-100 px-2 py-2">
-                <p className="text-lg font-semibold tabular-nums text-neutral-500">
-                  {jumlahKosong}
-                </p>
-                <p className="text-[11px] text-neutral-500">Kosong</p>
-              </div>
+              <TautanTombol
+                href="/riwayat"
+                variant="secondary"
+                size="sm"
+                className="shrink-0"
+              >
+                Kembali ke riwayat
+              </TautanTombol>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setGridTerbuka((sebelumnya) => !sebelumnya)}
-              aria-expanded={gridTerbuka}
-              className="inline-flex h-10 items-center justify-center rounded-control border border-neutral-200 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden"
-            >
-              {gridTerbuka ? "Tutup daftar nomor" : "Buka daftar nomor"}
-            </button>
-
-            <div className={gridTerbuka ? "block" : "hidden lg:block"}>
-              <p className="mb-2 text-xs font-medium text-neutral-500">
-                Nomor soal
-              </p>
-              <div className="grid grid-cols-5 gap-1.5">
-                {tersaring.map((soal) => {
-                  const status = statusSoal(soal);
-                  const dipilih = soal.soalId === aktif.soalId;
-                  return (
-                    <button
-                      key={soal.soalId}
-                      type="button"
-                      onClick={() => {
-                        setIdAktif(soal.soalId);
-                        setGridTerbuka(false);
-                      }}
-                      aria-label={`Soal ${soal.nomor}, ${LABEL_STATUS[status]}`}
-                      aria-current={dipilih ? "true" : undefined}
-                      className={`inline-flex aspect-square items-center justify-center rounded-control border text-sm font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
-                        KELAS_LINGKARAN[status]
-                      } ${dipilih ? "ring-2 ring-brand-500 ring-offset-1" : ""}`}
-                    >
-                      {soal.nomor}
-                    </button>
-                  );
-                })}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-4 lg:hidden">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+                <span className="rounded-full bg-success-50 px-2.5 py-1 text-success-700">
+                  Benar {jumlahBenar}
+                </span>
+                <span className="rounded-full bg-danger-50 px-2.5 py-1 text-danger-700">
+                  Salah {jumlahSalah}
+                </span>
+                <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-500">
+                  Kosong {jumlahKosong}
+                </span>
               </div>
-              <p className="mt-2 text-[11px] text-neutral-500">
-                Pakai tombol ← → untuk pindah soal.
-              </p>
+              <button
+                type="button"
+                onClick={() => setGridTerbuka(true)}
+                className="h-10 rounded-control border border-neutral-200 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              >
+                Daftar nomor
+              </button>
             </div>
           </Card>
-        </aside>
 
-        <div className="flex min-w-0 flex-col gap-4">
           <div
             role="group"
             aria-label="Filter kategori soal"
@@ -253,7 +243,7 @@ export function PembahasanClient({
             {LABEL_STATUS[statusAktif]}
           </p>
 
-          <Card className="relative overflow-hidden">
+          <Card className="relative overflow-hidden p-6 sm:p-8">
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 select-none overflow-hidden"
@@ -270,13 +260,13 @@ export function PembahasanClient({
               </div>
             </div>
 
-            <div className="relative flex flex-col gap-4">
+            <div className="relative flex flex-col gap-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-foreground">
-                    Soal {aktif.nomor}
-                  </span>
-                  <Badge tone="brand">{LABEL_KATEGORI[aktif.kategori]}</Badge>
+                  <p className="text-sm font-semibold text-brand-600">
+                    Soal Nomor {aktif.nomor}
+                  </p>
+                  <Badge tone="neutral">{LABEL_KATEGORI[aktif.kategori]}</Badge>
                   {aktif.subTopik ? (
                     <Badge tone="neutral">{aktif.subTopik}</Badge>
                   ) : null}
@@ -295,9 +285,9 @@ export function PembahasanClient({
               </div>
 
               {aktif.pertanyaan.trim() ? (
-                <p className="text-sm leading-relaxed text-foreground">
+                <div className="whitespace-pre-wrap text-base leading-relaxed text-slate-800">
                   {aktif.pertanyaan}
-                </p>
+                </div>
               ) : null}
 
               {gambarSoal ? (
@@ -307,11 +297,11 @@ export function PembahasanClient({
                   alt={`Gambar soal nomor ${aktif.nomor}`}
                   loading="lazy"
                   referrerPolicy="no-referrer"
-                  className="max-h-80 w-auto max-w-full rounded-control border border-neutral-100"
+                  className="max-h-80 w-auto max-w-full rounded-lg border border-neutral-200"
                 />
               ) : null}
 
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-3">
                 {aktif.opsi.map((opsi) => {
                   const dipilih = aktif.opsiDipilihId === opsi.id;
                   const kunci = opsi.nilai === nilaiMaksimal && nilaiMaksimal > 0;
@@ -320,26 +310,28 @@ export function PembahasanClient({
                     ? "border-success-600 bg-success-50"
                     : dipilih
                       ? "border-danger-600 bg-danger-50"
-                      : "border-neutral-100 bg-background";
+                      : "border-neutral-200 bg-background";
                   return (
                     <li
                       key={opsi.id}
-                      className={`flex items-start gap-3 rounded-control border px-3 py-2.5 ${kelas}`}
+                      className={`flex w-full items-start gap-4 rounded-xl border-2 px-5 py-4 ${kelas}`}
                     >
                       <span
-                        className={`mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                           kunci
-                            ? "border-success-600 bg-success-600 text-white"
+                            ? "bg-success-600 text-white"
                             : dipilih
-                              ? "border-danger-600 bg-danger-600 text-white"
-                              : "border-neutral-200 bg-background text-neutral-500"
+                              ? "bg-danger-600 text-white"
+                              : "bg-neutral-100 text-neutral-500"
                         }`}
                       >
                         {opsi.label}
                       </span>
                       <div className="min-w-0 flex-1">
                         {opsi.teks.trim() ? (
-                          <p className="text-sm text-foreground">{opsi.teks}</p>
+                          <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-800 sm:text-base">
+                            {opsi.teks}
+                          </p>
                         ) : null}
                         {gambarOpsi ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -348,12 +340,12 @@ export function PembahasanClient({
                             alt={`Gambar opsi ${opsi.label}`}
                             loading="lazy"
                             referrerPolicy="no-referrer"
-                            className={`max-h-48 w-auto max-w-full rounded-control border border-neutral-100 ${
+                            className={`max-h-48 w-auto max-w-full rounded-lg border border-neutral-200 ${
                               opsi.teks.trim() ? "mt-2" : ""
                             }`}
                           />
                         ) : null}
-                        <div className="mt-1 flex flex-wrap gap-1.5">
+                        <div className="mt-2 flex flex-wrap gap-1.5">
                           {dipilih ? (
                             <Badge tone={kunci ? "success" : "danger"}>
                               Jawaban kamu
@@ -370,38 +362,123 @@ export function PembahasanClient({
                 })}
               </ul>
 
-              <div className="rounded-control border border-brand-100 bg-brand-50/50 p-4">
-                <p className="text-sm font-semibold text-brand-700">
-                  Pembahasan
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-foreground">
+              <div className="rounded-control border border-brand-100 bg-brand-50/60 p-4 sm:p-5">
+                <p className="text-sm font-semibold text-brand-700">Pembahasan</p>
+                <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-foreground sm:text-base">
                   {aktif.pembahasan}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-2">
-                <button
+              <div className="flex items-center justify-between gap-3">
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => pindah(-1)}
-                  className="inline-flex h-10 items-center justify-center rounded-control border border-neutral-200 bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                  className="border border-neutral-300 bg-background px-5 text-neutral-600 hover:bg-neutral-50"
                 >
-                  ← Sebelumnya
-                </button>
+                  Sebelumnya
+                </Button>
                 <span className="text-xs tabular-nums text-neutral-500">
                   {indeksAktif + 1} / {tersaring.length}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => pindah(1)}
-                  className="inline-flex h-10 items-center justify-center rounded-control bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
-                  Berikutnya →
-                </button>
+                <Button type="button" onClick={() => pindah(1)} className="px-6">
+                  Berikutnya
+                </Button>
               </div>
             </div>
           </Card>
         </div>
+
+        <aside className="hidden lg:flex lg:sticky lg:top-6 lg:flex-col lg:gap-4">
+          <div className="rounded-card border border-neutral-200 bg-background p-5 shadow-sm">
+            <p className="mb-3 text-sm font-semibold text-neutral-700">Ringkasan</p>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-control bg-success-50 px-2 py-2.5">
+                <p className="text-lg font-bold tabular-nums text-success-700">
+                  {jumlahBenar}
+                </p>
+                <p className="text-[11px] font-medium text-success-700">Benar</p>
+              </div>
+              <div className="rounded-control bg-danger-50 px-2 py-2.5">
+                <p className="text-lg font-bold tabular-nums text-danger-700">
+                  {jumlahSalah}
+                </p>
+                <p className="text-[11px] font-medium text-danger-700">Salah</p>
+              </div>
+              <div className="rounded-control bg-neutral-100 px-2 py-2.5">
+                <p className="text-lg font-bold tabular-nums text-neutral-500">
+                  {jumlahKosong}
+                </p>
+                <p className="text-[11px] font-medium text-neutral-500">Kosong</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-card border border-neutral-200 bg-background p-5 shadow-sm">
+            <p className="mb-3 text-sm font-semibold text-neutral-700">
+              Daftar Soal
+            </p>
+            {daftarNomor()}
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="inline-block size-3 rounded-full border border-success-600/30 bg-success-50"
+                />
+                Benar
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="inline-block size-3 rounded-full border border-danger-600/30 bg-danger-50"
+                />
+                Salah
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="inline-block size-3 rounded-full border border-neutral-200 bg-neutral-100"
+                />
+                Tidak dijawab
+              </span>
+              <span className="w-full text-neutral-400">
+                Pakai tombol ← → untuk pindah soal.
+              </span>
+            </div>
+          </div>
+        </aside>
       </div>
+
+      {gridTerbuka ? (
+        <div
+          className="fixed inset-0 z-40 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Daftar nomor soal"
+        >
+          <button
+            type="button"
+            aria-label="Tutup daftar nomor"
+            onClick={() => setGridTerbuka(false)}
+            className="absolute inset-0 bg-foreground/40"
+          />
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-y-auto rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl motion-safe:animate-fade-slide-up">
+            <div className="mb-3 flex shrink-0 items-center justify-between">
+              <h2 className="text-base font-semibold text-foreground">Daftar Soal</h2>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setGridTerbuka(false)}
+                autoFocus
+              >
+                Tutup
+              </Button>
+            </div>
+            {daftarNomor()}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

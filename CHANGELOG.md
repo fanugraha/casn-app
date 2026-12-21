@@ -9,6 +9,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Webhook Lynk: signature SHA-256 diverifikasi timing-safe **sebelum** filter event; payload divalidasi Zod; log tanpa payload mentah/PII; event diabaikan (200) bila `LYNK_EVENT_SUKSES` belum diatur atau tidak cocok; respons 400/401/405/500 yang jelas.
 
 ### Changed
+- Review UI/UX: halaman Pembahasan diselaraskan dengan tata letak CAT (kartu judul, kartu soal padding besar, opsi `border-2`, sidebar kanan Ringkasan + Daftar Soal scroll 420px, bottom sheet Daftar Soal di mobile); menu navigasi peserta mobile dirapatkan agar kelima menu muat tanpa terpotong; tombol Akhiri Ujian CAT dipertegas.
 - CAT disesuaikan dengan template `kelasxtra-frontend` (`ExamAttempt` + `ProgressBar`): grid 1fr/300px, kartu judul + progress terjawab, kartu soal padding besar, opsi jawaban `border-2`, kartu Sisa Waktu (Jam/Menit/Detik), kartu Daftar Soal 5 kolom scroll 420px + legenda 4 status, tombol Akhiri Ujian di sidebar; mobile memakai kontrol ringkas di kartu judul + bottom sheet Daftar Soal.
 - Dashboard peserta: Paket Lengkap dan daftar tryout ditampilkan sebagai grid kartu responsif (1/2/3 kolom) dengan tombol aksi di bawah kartu.
 - CAT: panel nomor soal tetap dalam layar (sticky) dengan scroll internal, tab filter kategori (Semua/TWK/TIU/TKP), dan input lompat ke nomor; bottom sheet mobile memakai tab + lompat nomor yang sama.

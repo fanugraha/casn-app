@@ -736,7 +736,7 @@ export function CatClient({
             onClick={() => setModalSelesai(true)}
             loading={mengakhiri}
             disabled={mengakhiri}
-            className="h-12 w-full border-2 border-danger-100 bg-background font-semibold text-danger-700 hover:bg-danger-50"
+            className="h-12 w-full border-2 border-danger-600/30 bg-background font-semibold text-danger-700 hover:bg-danger-50"
           >
             {mengakhiri ? "Menyelesaikan…" : "Akhiri Ujian"}
           </Button>
