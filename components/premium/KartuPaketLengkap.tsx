@@ -46,10 +46,13 @@ export async function KartuPaketLengkap({
   const harga = parsed.success ? parsed.data : null;
 
   return (
-    <Card className="flex flex-col gap-4 border-brand-100 bg-brand-50/40 sm:flex-row sm:items-center sm:justify-between">
+    <Card
+      id="paket-lengkap"
+      className="flex flex-col gap-4 border-brand-100 bg-gradient-to-br from-brand-50 to-orange-50 sm:flex-row sm:items-center sm:justify-between"
+    >
       <div className="flex min-w-0 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-base font-semibold text-foreground">
+          <h2 className="font-display text-lg font-extrabold text-brand-700">
             Paket Lengkap
           </h2>
           <Badge tone="brand">Sekali bayar</Badge>

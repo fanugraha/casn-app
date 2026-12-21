@@ -29,19 +29,41 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [ ] Setup webhook (deploy, isi URL & secret, sesuaikan field payload, validasi Zod) — sebagian selesai 2026-12-20: handler divalidasi Zod, signature timing-safe diverifikasi sebelum event filter, event diabaikan 200 bila `LYNK_EVENT_SUKSES` belum diatur; sudah di-deploy `--no-verify-jwt`. Uji HTTP lolos: signature palsu 401, event valid belum diatur 200 ignored, payload/event kosong 400, GET 405, secret kosong 500. **Menunggu owner:** isi URL webhook di Lynk, kirim/isi `LYNK_MERCHANT_KEY`, klik Test URL → catat event & path payload, transaksi uji nyata.
 - **Lolos jika:** transaksi tes mengaktifkan premium otomatis; webhook dikirim 2x tidak dobel; signature palsu ditolak 401; bayar dulu baru daftar tetap aktif. — **belum lolos penuh**: 401 signature palsu, build/lint/typecheck lolos; transaksi uji, dobel kirim, dan bayar-dulu-daftar menunggu konfigurasi owner (lihat `docs/fitur/pembayaran-lynk.md`).
 
+## Tambahan model bisnis — Paket Eceran (di luar fase awal)
+- [x] Eceran 1 paket soal Rp5.000 (1 tryout premium + pembahasan, sampai tanggal akhir akses) — **integrasi selesai 2026-12-20**: migration `0008` (kolom `transaksi.jenis/tryout_id`, tabel `akses_eceran` + `pesanan_eceran` + RLS + Realtime, RPC `catat_niat_eceran`, `proses_pembayaran`/`terapkan_transaksi_pending`/`terapkan_transaksi_manual` sadar produk, `mulai_tryout` & `lihat_pembahasan` cek akses eceran), dashboard baca harga DB + akses eceran, halaman menunggu pantau `akses_eceran`, paket-saya/riwayat/status transaksi menampilkan produk, admin transaksi menampilkan produk/tryout. Teruji SQL 38 skenario (rollback) + lint/typecheck/build lolos. **Menunggu owner:** isi `NEXT_PUBLIC_LYNK_CHECKOUT_URL_SATUAN`, uji transaksi Lynk eceran nyata + dobel kirim. Detail: `docs/fitur/paket-eceran.md`.
+
+## Kurasi manajemen soal (2026-12-20)
+- [x] UI bank soal: kode, level, status (draf/review/siap/arsip), `dipakaiDi`, ringkasan stok, filter kategori/status/level/pemakaian, cari kode/teks.
+- [x] UI form soal: pilih level & status; catatan hanya Siap bisa masuk paket.
+- [x] UI penyusun tryout: hanya soal Siap; soal milik paket lain dikunci; import menandai duplikat lintas paket.
+- [ ] Integrasi: kolom metadata & unique `tryout_soal(soal_id)`, validasi server, paket aktif beku, audit log, aksi massal/arsip. Detail: `docs/fitur/manajemen-soal.md`.
+
+## Kurasi UI lanjutan (2026-12-20)
+- [x] Navbar peserta: dropdown profil ala `kelasxtra-frontend` (avatar inisial, status paket, tautan Profil/Paket Saya/Transaksi/Ubah Password/Keluar); fokus keyboard amber di header/footer/auth.
+- [x] Modal: tombol tutup X, focus trap Tab, Escape, scroll internal; modal konfirmasi pembayaran Paket Lengkap & 1 Paket Soal dirapikan (ringkasan, peringatan email, validasi tautan checkout).
+- [x] Error & 404: `app/error.tsx`, `app/not-found.tsx`, error peserta/admin baru dengan tombol coba lagi + jalan keluar.
+
+## Halaman peserta tambahan (2026-12-20)
+- [x] Riwayat transaksi (`/transaksi`): data `transaksi` milik sendiri (RLS + filter email), filter status, urut terbaru/terlama, statistik total/menunggu/dibelanjakan, empty state per tab, skeleton.
+- [x] Status transaksi (`/transaksi/[refId]`): detail + stepper, Realtime UPDATE + polling 5 detik (berhenti setelah final/10 menit), salin Ref ID, tombol cek status.
+- [x] Profil (`/profil`) + Ubah Password (`/profil/password`): ubah nama via RPC `ubah_nama_sendiri`; ubah password verifikasi password lama dulu.
+- [x] Paket Saya (`/paket-saya`): status Paket Lengkap aktif/tidak + tautan transaksi/dashboard; navigasi peserta diperbarui.
+- Migration `0007_peserta_transaksi_profil.sql` diterapkan + types diperbarui; teruji UI dengan transaksi uji (berhasil), data uji dibersihkan.
+
 ## Fase 4 — Pembahasan & Tawaran
-- [ ] Pembahasan (konten tersanitasi, watermark email, gambar via signed URL)
-- [ ] Tawaran berbasis skor di halaman hasil (non-premium)
-- [ ] Riwayat pengerjaan
-- **Lolos jika:** non-premium tidak bisa melihat pembahasan walau menebak URL atau memanggil RPC langsung.
+- [x] Pembahasan (konten tersanitasi, watermark email, gambar via signed URL) — **UI selesai 2026-12-20**; **integrasi 2026-12-20:** guard akses server + RPC `lihat_pembahasan` (Zod), teks polos, watermark email, sesi belum selesai diarahkan ke halaman tryout; akses eceran per tryout dihormati di halaman pembahasan & hasil; **gambar soal/opsi via signed URL 2026-12-20** (lihat `docs/fitur/gambar-soal.md`).
+- [x] Tawaran berbasis skor di halaman hasil (non-premium) — **UI selesai 2026-12-20** (`TawaranSkor` di halaman hasil memakai status premium yang sudah ada).
+- [x] Riwayat pengerjaan — **UI selesai 2026-12-20**; **integrasi 2026-12-20:** query `sesi_tryout` milik user + judul tryout + ambang batas dari `pengaturan`, filter/empty state nyata (terverifikasi akun non-premium: empty state, build/lint lolos).
+- **Lolos jika:** non-premium tidak bisa melihat pembahasan walau menebak URL atau memanggil RPC langsung. — guard server + RPC sudah terpasang; **uji manual dengan akun non-premium belum dilakukan**.
+- Kurasi UI/UX 2026-12-20: skip link, fokus keyboard, navigasi mobile, urutan kolom tabel, ringkasan error form, penanda non-warna CAT (lihat `docs/fitur/ui-ux-audit.md`).
 
 ## Fase 5 — Admin
-- [ ] CRUD soal + gambar; cek konflik `updated_at`
-- [ ] Import CSV/Excel (validasi Zod, preview, laporan baris gagal)
-- [ ] Susun tryout; transaksi (Realtime, terapkan manual `perlu_cek`); user; pengaturan
-- **Lolos jika:** tryout 110 soal dari 1 CSV; dua admin edit soal sama → yang kedua diminta muat ulang.
+- [x] CRUD soal + gambar; cek konflik `updated_at` — **integrasi 2026-12-20:** CRUD Supabase + validasi Zod server (termasuk aturan nilai TWK/TIU/TKP & kode otomatis), konflik `updated_at` teruji (admin kedua ditolak + diminta muat ulang), metadata kode/level/status/dipakai-di, migration `0005`. **Upload gambar 2026-12-20:** upload PNG/JPG/WebP (maks 5 MB) ke Storage privat bucket `soal` untuk gambar soal & tiap opsi, pratinjau admin, signed URL di CAT/pembahasan, opsi/pertanyaan boleh berupa gambar saja (`docs/fitur/gambar-soal.md`).
+- [x] Import CSV/Excel (validasi Zod, preview, laporan baris gagal) — **integrasi CSV 2026-12-20:** parsing CSV server + Zod per baris, deteksi duplikat (file & bank), pratinjau + laporan gagal, import massal; teruji 2 valid + 2 gagal. **Belum:** dukungan file Excel `.xlsx` (arahkan simpan sebagai CSV dulu).
+- [x] Susun tryout; transaksi (Realtime, terapkan manual `perlu_cek`); user; pengaturan — **terintegrasi 2026-12-20:** pengaturan (4 kunci + konflik), tryout + penyusun (RPC atomik `admin_simpan_susunan_tryout`, migration `0006`), transaksi (data nyata + Realtime + fallback 15 detik + terapkan manual via RPC `terapkan_transaksi_manual`), user (profiles + jumlah sesi), dashboard admin (statistik + transaksi terbaru). Teruji: transaksi uji tampil realtime, terapkan manual mengubah status DB, data uji dibersihkan.
+- **Lolos jika:** tryout 110 soal dari 1 CSV; dua admin edit soal sama → yang kedua diminta muat ulang. — kedua skenario sudah diuji terpisah (import & konflik `updated_at`); **uji alur penuh 110 soal dari 1 CSV belum dilakukan**.
 
 ## Fase 6 — Landing & Rilis
-- [ ] Landing, Syarat & Ketentuan, Refund, Kontak, SEO dasar
+- [ ] Landing, Syarat & Ketentuan, Refund, Kontak, SEO dasar — **UI selesai 2026-12-20** (landing, legal, form kontak, metadata); **belum:** form kontak nyata, finalisasi teks legal owner, sitemap/SEO lanjutan.
 - [ ] Audit akhir: `npm audit`, cek RLS dengan akun peserta (coba `select` soal → harus gagal), cek header keamanan
 - [ ] Uji alur penuh; CHANGELOG → `v1.0.0`, tag `v1.0.0`

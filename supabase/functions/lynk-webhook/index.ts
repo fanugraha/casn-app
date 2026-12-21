@@ -102,23 +102,54 @@ Deno.serve(async (req) => {
 
   const body = hasilBody.data;
   const data = rekam(body.data);
-  const customer = rekam(data.customer);
+  const messageData = rekam(data.message_data);
+  const customer = rekam(messageData.customer);
+  const totals = rekam(messageData.totals);
+  const items = Array.isArray(messageData.items) ? messageData.items : [];
+  const itemPertama = rekam(items[0]);
 
   const eventName = teks(body.event ?? body.event_name ?? data.event);
-  const refId = teks(body.refId ?? data.refId);
-  const messageId = teks(body.message_id ?? data.message_id);
-  const amountRaw = teks(
-    body.grandTotal ?? data.grandTotal ?? body.amount ?? data.amount,
-  );
-  const email = teks(body.email ?? customer.email ?? data.email);
 
-  // Signature Lynk: SHA-256(amount + refId + message_id + merchant_key).
+  // Lynk "Test URL" mengirim {"event":"test_event"} tanpa signature.
+  // Tidak menyentuh DB, jadi aman dibalas 200 tanpa verifikasi signature.
+  if (eventName.trim() === "test_event") {
+    console.log("Test URL Lynk diterima", { keys: Object.keys(body) });
+    return Response.json({ ok: true, test: true });
+  }
+
+  const refId = teks(messageData.refId ?? body.refId ?? data.refId);
+  const messageId = teks(data.message_id ?? body.message_id);
+  // Signature memakai grandTotal (yang diterima penjual).
+  const grandTotalRaw = teks(
+    totals.grandTotal ??
+      messageData.grandTotal ??
+      body.grandTotal ??
+      data.grandTotal ??
+      body.amount ??
+      data.amount,
+  );
+  // Pencocokan harga memakai customerPay (yang dibayar pembeli); fallback grandTotal.
+  const jumlahRaw = teks(
+    totals.customerPay ??
+      totals.grandTotal ??
+      messageData.customerPay ??
+      body.grandTotal ??
+      data.grandTotal ??
+      body.amount ??
+      data.amount ??
+      itemPertama.price,
+  );
+  const email = teks(
+    customer.email ?? messageData.email ?? body.email ?? data.email,
+  );
+
+  // Signature Lynk: SHA-256(grandTotal + refId + message_id + merchant_key).
   // Verifikasi dulu sebelum memproses/mengabaikan event apa pun.
   const signature = (req.headers.get("x-lynk-signature") ?? "")
     .trim()
     .toLowerCase();
   const expected = await sha256Hex(
-    `${amountRaw}${refId}${messageId}${merchantKey}`,
+    `${grandTotalRaw}${refId}${messageId}${merchantKey}`,
   );
 
   if (!signature || !samaPersis(signature, expected)) {
@@ -126,6 +157,8 @@ Deno.serve(async (req) => {
       refId,
       keys: Object.keys(body),
       dataKeys: Object.keys(data),
+      messageDataKeys: Object.keys(messageData),
+      totalsKeys: Object.keys(totals),
       customerKeys: Object.keys(customer),
     });
     return new Response("invalid signature", { status: 401 });
@@ -141,8 +174,8 @@ Deno.serve(async (req) => {
   }
   const namaEvent = hasilEvent.data;
 
-  // Event selain pembayaran sukses (mis. "Test URL" dari dashboard) → catat & balas 200.
-  // Isi LYNK_EVENT_SUKSES dengan nama event dari kolom "Event Name" di Webhook History.
+  // Event selain pembayaran sukses (mis. payment.expired) → catat & balas 200.
+  // Isi LYNK_EVENT_SUKSES dengan "payment.received" (event pembayaran Lynk).
   const eventSukses = (Deno.env.get("LYNK_EVENT_SUKSES") ?? "").trim();
   if (!eventSukses || namaEvent !== eventSukses) {
     console.log("Event diabaikan", {
@@ -151,6 +184,8 @@ Deno.serve(async (req) => {
       alasan: eventSukses ? "bukan event sukses" : "LYNK_EVENT_SUKSES belum diatur",
       keys: Object.keys(body),
       dataKeys: Object.keys(data),
+      messageDataKeys: Object.keys(messageData),
+      totalsKeys: Object.keys(totals),
       customerKeys: Object.keys(customer),
     });
     return Response.json({ ok: true, ignored: namaEvent });
@@ -159,7 +194,7 @@ Deno.serve(async (req) => {
   const hasilPayload = payloadSchema.safeParse({
     refId,
     messageId,
-    jumlah: amountRaw,
+    jumlah: jumlahRaw,
     email,
   });
   if (!hasilPayload.success) {

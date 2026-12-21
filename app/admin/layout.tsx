@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { wajibAdmin } from "@/lib/auth";
+import { keluar } from "@/lib/actions/auth";
+import { Button } from "@/components/ui-ext/Button";
+import { AdminNav } from "@/components/admin/AdminNav";
 
 // Route ini wajib menunggu sesi/query di server (auth gate) sebelum render.
 export const instant = false;
@@ -12,21 +15,52 @@ export default async function AdminLayout({
   const admin = await wajibAdmin();
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-brand-50/30">
-      <header className="border-b border-neutral-100 bg-background">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-4">
-            <Link href="/admin" className="text-base font-semibold tracking-tight text-brand-700">
-              Admin
-            </Link>
-            <Link href="/dashboard" className="text-sm text-neutral-500 hover:text-foreground">
-              Dashboard peserta
-            </Link>
+    <div className="flex min-h-full flex-1 flex-col bg-neutral-50">
+      <header className="sticky top-0 z-40 bg-brand-600/95 text-white shadow-sm backdrop-blur-md">
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-300/40 to-transparent" />
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-3 md:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-4">
+              <Link
+                href="/admin"
+                className="shrink-0 font-display text-lg font-extrabold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 rounded-md"
+              >
+                <span className="text-white">Panel</span>
+                <span className="text-amber-300"> Admin</span>
+              </Link>
+              <Link
+                href="/dashboard"
+                className="truncate text-sm text-white/70 transition-colors hover:text-white"
+              >
+                Dashboard peserta
+              </Link>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <p className="hidden max-w-[200px] truncate text-xs text-white/60 sm:block">
+                {admin.email}
+              </p>
+              <form action={keluar}>
+                <Button
+                  type="submit"
+                  variant="glass"
+                  size="sm"
+                  className="rounded-lg"
+                >
+                  Keluar
+                </Button>
+              </form>
+            </div>
           </div>
-          <p className="max-w-[200px] truncate text-xs text-neutral-500">{admin.email}</p>
+          <AdminNav />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      <main
+        id="konten-utama"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none md:px-6"
+      >
+        {children}
+      </main>
     </div>
   );
 }

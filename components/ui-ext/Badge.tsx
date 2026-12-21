@@ -7,7 +7,7 @@ const tones: Record<Tone, string> = {
   success: "bg-success-50 text-success-700",
   warning: "bg-warning-50 text-warning-700",
   danger: "bg-danger-50 text-danger-700",
-  neutral: "bg-neutral-100 text-neutral-500",
+  neutral: "bg-neutral-100 text-neutral-600",
 };
 
 export type BadgeProps = HTMLAttributes<HTMLSpanElement> & {

@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      akses_eceran: {
+        Row: {
+          berlaku_sampai: string
+          created_at: string
+          id: string
+          transaksi_id: string | null
+          tryout_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          berlaku_sampai: string
+          created_at?: string
+          id?: string
+          transaksi_id?: string | null
+          tryout_id: string
+          user_id: string
+        }
+        Update: {
+          berlaku_sampai?: string
+          created_at?: string
+          id?: string
+          transaksi_id?: string | null
+          tryout_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "akses_eceran_transaksi_id_fkey"
+            columns: ["transaksi_id"]
+            isOneToOne: false
+            referencedRelation: "transaksi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "akses_eceran_tryout_id_fkey"
+            columns: ["tryout_id"]
+            isOneToOne: false
+            referencedRelation: "tryout"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "akses_eceran_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jawaban: {
         Row: {
           opsi_id: string | null
@@ -116,6 +166,59 @@ export type Database = {
         }
         Relationships: []
       }
+      pesanan_eceran: {
+        Row: {
+          created_at: string
+          id: string
+          status: string
+          transaksi_id: string | null
+          tryout_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          status?: string
+          transaksi_id?: string | null
+          tryout_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          status?: string
+          transaksi_id?: string | null
+          tryout_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pesanan_eceran_transaksi_id_fkey"
+            columns: ["transaksi_id"]
+            isOneToOne: false
+            referencedRelation: "transaksi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pesanan_eceran_tryout_id_fkey"
+            columns: ["tryout_id"]
+            isOneToOne: false
+            referencedRelation: "tryout"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pesanan_eceran_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -209,9 +312,14 @@ export type Database = {
           gambar_url: string | null
           id: string
           kategori: Database["public"]["Enums"]["kategori_soal"]
+          kode: string
+          level: string
           pembahasan: string | null
           pertanyaan: string
+          status: string
           sub_topik: string | null
+          sumber: string | null
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -220,9 +328,14 @@ export type Database = {
           gambar_url?: string | null
           id?: string
           kategori: Database["public"]["Enums"]["kategori_soal"]
+          kode: string
+          level?: string
           pembahasan?: string | null
           pertanyaan: string
+          status?: string
           sub_topik?: string | null
+          sumber?: string | null
+          updated_at?: string
         }
         Update: {
           aktif?: boolean
@@ -230,9 +343,14 @@ export type Database = {
           gambar_url?: string | null
           id?: string
           kategori?: Database["public"]["Enums"]["kategori_soal"]
+          kode?: string
+          level?: string
           pembahasan?: string | null
           pertanyaan?: string
+          status?: string
           sub_topik?: string | null
+          sumber?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
@@ -242,11 +360,13 @@ export type Database = {
           diterapkan_at: string | null
           email: string | null
           id: string
+          jenis: string
           jumlah: number | null
           message_id: string | null
           payload: NonNullable<Json>
           ref_id: string
           status: string
+          tryout_id: string | null
           user_id: string | null
         }
         ComputedFields: never
@@ -255,11 +375,13 @@ export type Database = {
           diterapkan_at?: string | null
           email?: string | null
           id?: string
+          jenis?: string
           jumlah?: number | null
           message_id?: string | null
           payload: NonNullable<Json>
           ref_id: string
           status: string
+          tryout_id?: string | null
           user_id?: string | null
         }
         Update: {
@@ -267,14 +389,23 @@ export type Database = {
           diterapkan_at?: string | null
           email?: string | null
           id?: string
+          jenis?: string
           jumlah?: number | null
           message_id?: string | null
           payload?: NonNullable<Json>
           ref_id?: string
           status?: string
+          tryout_id?: string | null
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "transaksi_tryout_id_fkey"
+            columns: ["tryout_id"]
+            isOneToOne: false
+            referencedRelation: "tryout"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "transaksi_user_id_fkey"
             columns: ["user_id"]
@@ -293,6 +424,7 @@ export type Database = {
           gratis: boolean
           id: string
           judul: string
+          updated_at: string
           urutan: number
         }
         ComputedFields: never
@@ -304,6 +436,7 @@ export type Database = {
           gratis?: boolean
           id?: string
           judul: string
+          updated_at?: string
           urutan?: number
         }
         Update: {
@@ -314,6 +447,7 @@ export type Database = {
           gratis?: boolean
           id?: string
           judul?: string
+          updated_at?: string
           urutan?: number
         }
         Relationships: []
@@ -358,6 +492,15 @@ export type Database = {
     }
     Functions: {
       _hitung_skor: { Args: { p_sesi_id: string }; Returns: undefined }
+      admin_simpan_susunan_tryout: {
+        Args: {
+          p_aktif: boolean
+          p_soal_ids: string[]
+          p_tryout_id: string
+          p_updated_at: string
+        }
+        Returns: string
+      }
       ambil_soal_sesi: {
         Args: { p_sesi_id: string }
         Returns: {
@@ -371,6 +514,7 @@ export type Database = {
           soal_id: string
         }[]
       }
+      catat_niat_eceran: { Args: { p_tryout_id: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_premium: { Args: { p_uid: string }; Returns: boolean }
       lihat_pembahasan: {
@@ -396,6 +540,10 @@ export type Database = {
         }
         Returns: string
       }
+      punya_akses_eceran: {
+        Args: { p_tryout_id: string; p_uid: string }
+        Returns: boolean
+      }
       selesaikan_tryout: { Args: { p_sesi_id: string }; Returns: Json }
       simpan_jawaban: {
         Args: {
@@ -406,10 +554,12 @@ export type Database = {
         }
         Returns: undefined
       }
+      terapkan_transaksi_manual: { Args: { p_ref_id: string }; Returns: string }
       terapkan_transaksi_pending: {
         Args: { p_uid: string }
         Returns: undefined
       }
+      ubah_nama_sendiri: { Args: { p_nama: string }; Returns: string }
     }
     Enums: {
       kategori_soal: "twk" | "tiu" | "tkp"

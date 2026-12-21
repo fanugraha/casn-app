@@ -8,32 +8,27 @@ import { apakahPremium } from "@/lib/premium";
 import { Badge } from "@/components/ui-ext/Badge";
 import { Button } from "@/components/ui-ext/Button";
 import { Card } from "@/components/ui-ext/Card";
+import { tautanCheckoutAman } from "@/lib/checkout";
 
 export type MenungguPembayaranProps = {
   userId: string;
   email: string;
   checkoutUrl: string;
+  namaPaket?: string;
+  tryoutId?: string;
 };
 
 type Status = "memeriksa" | "menunggu" | "galat" | "aktif";
 
 const kelasTautanUtama =
-  "inline-flex h-11 items-center justify-center rounded-control bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
-
-function tautanCheckoutAman(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-    return parsed.toString();
-  } catch {
-    return null;
-  }
-}
+  "inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
 export function MenungguPembayaran({
   userId,
   email,
   checkoutUrl,
+  namaPaket,
+  tryoutId,
 }: MenungguPembayaranProps) {
   const router = useRouter();
   const [status, setStatus] = useState<Status>("memeriksa");
@@ -65,15 +60,25 @@ export function MenungguPembayaran({
       if (manual) setMemeriksaManual(true);
 
       try {
-        const { data, error } = await ambilSupabase()
+        const supabase = ambilSupabase();
+        const profilRes = await supabase
           .from("profiles")
           .select("premium_sampai")
           .eq("id", userId)
           .maybeSingle();
 
+        const aksesRes = tryoutId
+          ? await supabase
+              .from("akses_eceran")
+              .select("berlaku_sampai")
+              .eq("user_id", userId)
+              .eq("tryout_id", tryoutId)
+              .maybeSingle()
+          : null;
+
         if (!aktifRef.current || selesaiRef.current) return;
 
-        if (error || !data) {
+        if (profilRes.error || !profilRes.data || aksesRes?.error) {
           setPesanGalat(
             "Status pembayaran belum bisa dicek. Mencoba lagi otomatis…",
           );
@@ -83,7 +88,10 @@ export function MenungguPembayaran({
           return;
         }
 
-        if (apakahPremium(data.premium_sampai)) {
+        const eceranAktif = Boolean(
+          aksesRes?.data && apakahPremium(aksesRes.data.berlaku_sampai),
+        );
+        if (apakahPremium(profilRes.data.premium_sampai) || eceranAktif) {
           aktifkan();
           return;
         }
@@ -105,14 +113,14 @@ export function MenungguPembayaran({
         if (aktifRef.current) setMemeriksaManual(false);
       }
     },
-    [aktifkan, ambilSupabase, userId],
+    [aktifkan, ambilSupabase, tryoutId, userId],
   );
 
   useEffect(() => {
     aktifRef.current = true;
     const supabase = ambilSupabase();
-    const channel = supabase
-      .channel(`profil-premium:${userId}`)
+    let channel = supabase
+      .channel(`pembayaran:${userId}:${tryoutId ?? "paket"}`)
       .on(
         "postgres_changes",
         {
@@ -124,8 +132,22 @@ export function MenungguPembayaran({
         () => {
           void cekStatus(false);
         },
-      )
-      .subscribe();
+      );
+    if (tryoutId) {
+      channel = channel.on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "akses_eceran",
+          filter: `user_id=eq.${userId}`,
+        },
+        () => {
+          void cekStatus(false);
+        },
+      );
+    }
+    channel.subscribe();
 
     const pemeriksaanAwal = window.setTimeout(() => {
       void cekStatus(false);
@@ -149,14 +171,17 @@ export function MenungguPembayaran({
       document.removeEventListener("visibilitychange", cekSaatFokus);
       void supabase.removeChannel(channel);
     };
-  }, [ambilSupabase, cekStatus, userId]);
+  }, [ambilSupabase, cekStatus, tryoutId, userId]);
 
   const tautanCheckout = tautanCheckoutAman(checkoutUrl);
+  const labelPaket = namaPaket
+    ? `paket 1 tryout ${namaPaket}`
+    : "Paket Lengkap";
 
   if (status === "memeriksa") {
     return (
       <Card
-        className="flex flex-col items-center gap-3 text-center"
+        className="mx-auto flex max-w-lg flex-col items-center gap-3 rounded-2xl border-neutral-200 p-8 text-center"
         role="status"
         aria-live="polite"
       >
@@ -164,11 +189,11 @@ export function MenungguPembayaran({
           aria-hidden
           className="size-6 animate-spin rounded-full border-2 border-brand-600 border-t-transparent"
         />
-        <h1 className="text-lg font-semibold text-foreground">
+        <h1 className="font-display text-lg font-extrabold text-slate-800">
           Memeriksa status pembayaran…
         </h1>
-        <p className="max-w-sm text-sm text-neutral-500">
-          Sebentar, kami cek apakah Paket Lengkap sudah aktif.
+        <p className="max-w-sm text-sm leading-relaxed text-neutral-500">
+          Sebentar, kami cek apakah {labelPaket} sudah aktif.
         </p>
       </Card>
     );
@@ -177,14 +202,14 @@ export function MenungguPembayaran({
   if (status === "galat") {
     return (
       <Card
-        className="flex flex-col items-center gap-3 text-center"
+        className="mx-auto flex max-w-lg flex-col items-center gap-3 rounded-2xl border-neutral-200 p-8 text-center"
         role="alert"
       >
         <Badge tone="danger">Gagal mengecek</Badge>
-        <h1 className="text-lg font-semibold text-foreground">
+        <h1 className="font-display text-lg font-extrabold text-slate-800">
           Status pembayaran belum bisa dicek
         </h1>
-        <p className="max-w-sm text-sm text-neutral-500">
+        <p className="max-w-sm text-sm leading-relaxed text-neutral-500">
           {pesanGalat ??
             "Koneksi ke server sedang bermasalah. Coba lagi sebentar lagi."}
         </p>
@@ -199,7 +224,7 @@ export function MenungguPembayaran({
           </Button>
           <Link
             href="/dashboard"
-            className="inline-flex h-11 items-center justify-center rounded-control bg-brand-50 px-4 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-brand-50 px-5 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
             Kembali ke dashboard
           </Link>
@@ -211,16 +236,16 @@ export function MenungguPembayaran({
   if (status === "aktif") {
     return (
       <Card
-        className="flex flex-col items-center gap-3 text-center"
+        className="mx-auto flex max-w-lg flex-col items-center gap-3 rounded-2xl border-neutral-200 p-8 text-center"
         role="status"
         aria-live="polite"
       >
-        <Badge tone="success">Premium aktif</Badge>
-        <h1 className="text-lg font-semibold text-foreground">
+        <Badge tone="success">Paket aktif</Badge>
+        <h1 className="font-display text-lg font-extrabold text-slate-800">
           Pembayaran berhasil!
         </h1>
-        <p className="max-w-sm text-sm text-neutral-500">
-          Paket Lengkap sudah aktif. Mengarahkan ke dashboard…
+        <p className="max-w-sm text-sm leading-relaxed text-neutral-500">
+          {labelPaket} sudah aktif. Mengarahkan ke dashboard…
         </p>
       </Card>
     );
@@ -230,15 +255,15 @@ export function MenungguPembayaran({
     <div className="flex flex-col gap-4">
       <div>
         <Badge tone="warning">Menunggu pembayaran</Badge>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
-          Selesaikan pembayaran Paket Lengkap
+        <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">
+          Selesaikan pembayaran {labelPaket}
         </h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-1 text-sm text-neutral-600">
           Halaman ini mengecek status pembayaran otomatis setiap 5 detik.
         </p>
       </div>
 
-      <Card className="flex flex-col gap-4">
+      <Card className="flex flex-col gap-4 rounded-2xl border-neutral-200 p-6">
         <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm text-foreground">
           <li>Selesaikan pembayaran di halaman Lynk.id yang sudah terbuka.</li>
           <li>
@@ -246,7 +271,7 @@ export function MenungguPembayaran({
             <strong className="break-all">{email}</strong>
           </li>
           <li>
-            Akses premium aktif otomatis setelah pembayaran terkonfirmasi, lalu
+            Akses paket aktif otomatis setelah pembayaran terkonfirmasi, lalu
             kamu diarahkan ke dashboard.
           </li>
         </ol>
@@ -297,9 +322,9 @@ export function MenungguPembayaran({
         <div>
           <Link
             href="/dashboard"
-            className="text-sm font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="text-sm font-semibold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
-            Kembali ke dashboard
+            ← Kembali ke dashboard
           </Link>
         </div>
       </Card>

@@ -44,8 +44,30 @@ export const hasilTryoutSchema = z.object({
   ambang_batas: ambangBatasSchema,
 });
 
+export const opsiPembahasanSchema = z.object({
+  id: uuidSchema,
+  label: z.string().min(1).max(1),
+  teks: z.string(),
+  gambar_url: z.string().nullable().optional(),
+  nilai: z.number().int().min(0).max(5),
+});
+
+export const soalPembahasanSchema = z.object({
+  nomor: z.number().int().positive(),
+  kategori: z.enum(["twk", "tiu", "tkp"]),
+  pertanyaan: z.string(),
+  gambar_url: z.string().nullable().optional(),
+  opsi: z.array(opsiPembahasanSchema),
+  opsi_dipilih: uuidSchema.nullable(),
+  pembahasan: z.string().nullable(),
+});
+
+export const daftarPembahasanSchema = z.array(soalPembahasanSchema);
+
 export type OpsiSoal = z.infer<typeof opsiSesiSchema>;
 export type SoalSesi = z.infer<typeof soalSesiSchema>;
+export type OpsiPembahasan = z.infer<typeof opsiPembahasanSchema>;
+export type SoalPembahasan = z.infer<typeof soalPembahasanSchema>;
 export type AmbangBatas = z.infer<typeof ambangBatasSchema>;
 export type HasilTryout = z.infer<typeof hasilTryoutSchema>;
 export type SimpanJawabanInput = z.infer<typeof simpanJawabanSchema>;

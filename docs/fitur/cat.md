@@ -42,7 +42,7 @@ Peserta bisa mengerjakan tryout SKD dengan timer dari server, jawaban tersimpan 
 | Sesi dibuka di 2 tab | Deteksi tab ganda (BroadcastChannel + Realtime presence) → banner peringatan; jawaban tetap serial per tab. |
 | Sesi kedaluwarsa dibuka lagi | Halaman tryout/hasil dan `mulai_tryout` memfinalisasi sesi lama di server; `simpan_jawaban` menolak setelah `batas_waktu + 30 detik`. |
 | Jawaban setelah selesai | RPC menolak `SUDAH_SELESAI`; antrean mengosongkan diri dan mengarahkan ke hasil. |
-| XSS lewat gambar | URL gambar hanya `http:`/`https:`; konten soal dirender sebagai teks (`whitespace-pre-wrap`), bukan HTML mentah. |
+| XSS lewat gambar | Gambar soal/opsi diunggah ke Storage privat `soal` dan tampil via signed URL berumur 6 jam yang dibuat server; URL `http(s)` hanya `http:`/`https:`; konten soal dirender sebagai teks (`whitespace-pre-wrap`), bukan HTML mentah. |
 
 ## Tampilan (4 keadaan)
 - Loading: `loading.tsx` + Suspense skeleton untuk dashboard, CAT, dan hasil.

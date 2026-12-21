@@ -12,6 +12,7 @@ import {
   type ItemJawaban,
 } from "@/lib/answer-queue";
 import type { SoalSesi } from "@/lib/validation/cat";
+import { urlGambarHttpAman } from "@/lib/gambar-soal";
 import { Badge } from "@/components/ui-ext/Badge";
 import { Button } from "@/components/ui-ext/Button";
 import { Card } from "@/components/ui-ext/Card";
@@ -51,17 +52,6 @@ function formatSisa(detik: number) {
   const sisa = detik % 60;
   if (jam > 0) return `${jam}:${duaDigit(menit)}:${duaDigit(sisa)}`;
   return `${duaDigit(menit)}:${duaDigit(sisa)}`;
-}
-
-function urlGambarAman(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") return url;
-  } catch {
-    return null;
-  }
-  return null;
 }
 
 function coba<T>(fn: () => T, cadangan: T): T {
@@ -382,6 +372,18 @@ export function CatClient({
   const jawabanAktif = jawaban[soalAktif.soal_id] ?? { opsiId: null, ragu: false };
 
   useEffect(() => {
+    if (!gridTerbuka) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setGridTerbuka(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [gridTerbuka]);
+
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
@@ -409,19 +411,22 @@ export function CatClient({
         return;
       }
 
+      const soalKini = soal[indeksRef.current] ?? soal[0];
+      if (!soalKini) return;
       const huruf = event.key.toUpperCase();
       if (huruf.length === 1 && "ABCDE".includes(huruf)) {
         if (waktuHabis || mengakhiri) return;
-        const opsi = soalAktif.opsi.find((o) => o.label === huruf);
+        const opsi = soalKini.opsi.find((o) => o.label === huruf);
         if (opsi) {
           event.preventDefault();
-          pilihOpsi(soalAktif.soal_id, opsi.id);
+          pilihOpsi(soalKini.soal_id, opsi.id);
         }
         return;
       }
       if (huruf === "R") {
+        if (waktuHabis || mengakhiri) return;
         event.preventDefault();
-        toggleRagu(soalAktif.soal_id);
+        toggleRagu(soalKini.soal_id);
       }
     }
 
@@ -432,7 +437,7 @@ export function CatClient({
     gridTerbuka,
     waktuHabis,
     mengakhiri,
-    soalAktif,
+    soal,
     pindahKe,
     pilihOpsi,
     toggleRagu,
@@ -449,13 +454,13 @@ export function CatClient({
   const jumlahKosong = soal.length - jumlahDijawab;
 
   const status = labelStatus(statusAntrean);
-  const gambarSoal = urlGambarAman(soalAktif.gambar_url);
+  const gambarSoal = urlGambarHttpAman(soalAktif.gambar_url);
   const terkunci = waktuHabis || mengakhiri;
   const waktuMepet = sisaDetik <= 300;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="sticky top-0 z-20 -mx-4 border-b border-neutral-100 bg-background/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-0 z-40 -mx-4 border-b border-neutral-200 bg-background/95 px-4 py-3 shadow-sm backdrop-blur md:-mx-6 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="truncate text-base font-semibold text-foreground">{judul}</h1>
@@ -563,9 +568,11 @@ export function CatClient({
               </Button>
             </div>
 
-            <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
-              {soalAktif.pertanyaan}
-            </div>
+            {soalAktif.pertanyaan.trim() ? (
+              <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
+                {soalAktif.pertanyaan}
+              </div>
+            ) : null}
 
             {gambarSoal ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -581,7 +588,7 @@ export function CatClient({
             <div className="flex flex-col gap-2" role="group" aria-label="Pilihan jawaban">
               {soalAktif.opsi.map((opsi) => {
                 const dipilih = jawabanAktif.opsiId === opsi.id;
-                const gambarOpsi = urlGambarAman(opsi.gambar_url);
+                const gambarOpsi = urlGambarHttpAman(opsi.gambar_url);
                 return (
                   <button
                     key={opsi.id}
@@ -606,9 +613,11 @@ export function CatClient({
                       {opsi.label}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-2">
-                      <span className="whitespace-pre-wrap text-sm leading-relaxed">
-                        {opsi.teks}
-                      </span>
+                      {opsi.teks.trim() ? (
+                        <span className="whitespace-pre-wrap text-sm leading-relaxed">
+                          {opsi.teks}
+                        </span>
+                      ) : null}
                       {gambarOpsi ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -684,6 +693,7 @@ export function CatClient({
                 variant="ghost"
                 size="sm"
                 onClick={() => setGridTerbuka(false)}
+                autoFocus
               >
                 Tutup
               </Button>

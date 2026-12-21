@@ -4,10 +4,18 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui-ext/Badge";
 import { Card } from "@/components/ui-ext/Card";
 import { TombolMulaiTryout } from "@/components/dashboard/TombolMulaiTryout";
+import { TombolBeliEceran } from "@/components/premium/TombolBeliEceran";
+import { TautanTombol } from "@/components/ui-ext/TautanTombol";
+import { TombolCobaLagi } from "@/components/ui-ext/TombolCobaLagi";
+import { formatRupiah } from "@/lib/format";
+import { apakahPremium } from "@/lib/premium";
+import { hargaEceranSchema } from "@/lib/validation/pembayaran";
 
 type Props = {
   userId: string;
   premium: boolean;
+  email: string;
+  checkoutUrlEceran: string;
 };
 
 const kelasTombolUtama =
@@ -15,11 +23,16 @@ const kelasTombolUtama =
 const kelasTombolSekunder =
   "inline-flex h-11 items-center justify-center rounded-control bg-brand-50 px-4 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 
-export async function DaftarTryout({ userId, premium }: Props) {
+export async function DaftarTryout({
+  userId,
+  premium,
+  email,
+  checkoutUrlEceran,
+}: Props) {
   await connection();
   const supabase = await createClient();
 
-  const [tryoutRes, sesiRes] = await Promise.all([
+  const [tryoutRes, sesiRes, aksesRes, hargaRes] = await Promise.all([
     supabase
       .from("tryout")
       .select("id, judul, deskripsi, durasi_menit, gratis, urutan")
@@ -31,10 +44,24 @@ export async function DaftarTryout({ userId, premium }: Props) {
       .select("id, tryout_id, batas_waktu")
       .eq("user_id", userId)
       .is("selesai_at", null),
+    supabase
+      .from("akses_eceran")
+      .select("tryout_id, berlaku_sampai")
+      .eq("user_id", userId),
+    supabase
+      .from("pengaturan")
+      .select("nilai")
+      .eq("kunci", "harga_eceran")
+      .maybeSingle(),
   ]);
 
   if (tryoutRes.error) throw new Error("Gagal memuat daftar tryout.");
   if (sesiRes.error) throw new Error("Gagal memuat sesi tryout.");
+  if (aksesRes.error) throw new Error("Gagal memuat akses paket soal.");
+
+  const hargaGagal = Boolean(hargaRes.error);
+  const hargaParsed = hargaEceranSchema.safeParse(hargaRes.data?.nilai);
+  const hargaEceran = hargaParsed.success ? hargaParsed.data : null;
 
   const daftarTryout = tryoutRes.data ?? [];
   const sesiBerjalan = new Map<string, { id: string; batas_waktu: string }>();
@@ -42,6 +69,10 @@ export async function DaftarTryout({ userId, premium }: Props) {
     if (!sesiBerjalan.has(sesi.tryout_id)) {
       sesiBerjalan.set(sesi.tryout_id, { id: sesi.id, batas_waktu: sesi.batas_waktu });
     }
+  }
+  const aksesEceran = new Map<string, string>();
+  for (const akses of aksesRes.data ?? []) {
+    aksesEceran.set(akses.tryout_id, akses.berlaku_sampai);
   }
 
   if (daftarTryout.length === 0) {
@@ -60,7 +91,8 @@ export async function DaftarTryout({ userId, premium }: Props) {
   return (
     <div className="flex flex-col gap-4">
       {daftarTryout.map((t) => {
-        const bolehDikerjakan = t.gratis || premium;
+        const punyaAksesEceran = apakahPremium(aksesEceran.get(t.id));
+        const bolehDikerjakan = t.gratis || premium || punyaAksesEceran;
         const sesi = sesiBerjalan.get(t.id);
         const batasMs = sesi ? new Date(sesi.batas_waktu).getTime() : 0;
         const masihWaktu = Boolean(sesi) && Number.isFinite(batasMs) && batasMs > sekarang;
@@ -73,9 +105,13 @@ export async function DaftarTryout({ userId, premium }: Props) {
             <div className="flex min-w-0 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-semibold text-foreground">{t.judul}</h2>
-                <Badge tone={t.gratis ? "success" : "warning"}>
-                  {t.gratis ? "Gratis" : "Premium"}
-                </Badge>
+                {t.gratis ? (
+                  <Badge tone="success">Gratis</Badge>
+                ) : punyaAksesEceran && !premium ? (
+                  <Badge tone="success">1 Paket Soal</Badge>
+                ) : (
+                  <Badge tone="warning">Premium</Badge>
+                )}
                 {masihWaktu ? <Badge tone="brand">Sedang dikerjakan</Badge> : null}
               </div>
               {t.deskripsi ? (
@@ -86,18 +122,68 @@ export async function DaftarTryout({ userId, premium }: Props) {
 
             <div className="flex shrink-0 flex-col gap-2 sm:items-end">
               {!bolehDikerjakan ? (
-                <>
-                  <button
-                    type="button"
-                    disabled
-                    className="inline-flex h-11 cursor-not-allowed items-center justify-center rounded-control bg-neutral-100 px-4 text-sm font-medium text-neutral-500"
-                  >
-                    Terkunci
-                  </button>
-                  <p className="max-w-[220px] text-xs text-neutral-500 sm:text-right">
-                    Butuh Paket Lengkap untuk membuka tryout ini.
-                  </p>
-                </>
+                <div className="flex flex-col gap-2 sm:items-end">
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    <Badge tone="warning">Terkunci</Badge>
+                    {hargaEceran !== null ? (
+                      <span className="text-xs font-medium text-neutral-500">
+                        1 paket soal {formatRupiah(hargaEceran)}
+                      </span>
+                    ) : null}
+                  </div>
+                  {hargaEceran !== null ? (
+                    <>
+                      <TombolBeliEceran
+                        tryoutId={t.id}
+                        judul={t.judul}
+                        email={email}
+                        harga={hargaEceran}
+                        checkoutUrl={checkoutUrlEceran}
+                      />
+                      <TautanTombol
+                        href="/dashboard#paket-lengkap"
+                        variant="secondary"
+                        size="sm"
+                      >
+                        Atau ambil Paket Lengkap
+                      </TautanTombol>
+                      <p className="max-w-[240px] text-xs text-neutral-500 sm:text-right">
+                        1 paket soal membuka tryout ini + pembahasan.
+                      </p>
+                    </>
+                  ) : hargaGagal ? (
+                    <>
+                      <p
+                        role="alert"
+                        className="flex flex-wrap items-center justify-end gap-2 text-xs text-danger-700"
+                      >
+                        Harga paket soal belum bisa dimuat.
+                        <TombolCobaLagi label="Coba muat harga" />
+                      </p>
+                      <TautanTombol
+                        href="/dashboard#paket-lengkap"
+                        variant="secondary"
+                        size="sm"
+                      >
+                        Ambil Paket Lengkap
+                      </TautanTombol>
+                    </>
+                  ) : (
+                    <>
+                      <p className="max-w-[240px] text-xs text-neutral-500 sm:text-right">
+                        Harga paket soal belum diatur. Hubungi admin atau ambil
+                        Paket Lengkap.
+                      </p>
+                      <TautanTombol
+                        href="/dashboard#paket-lengkap"
+                        variant="secondary"
+                        size="sm"
+                      >
+                        Ambil Paket Lengkap
+                      </TautanTombol>
+                    </>
+                  )}
+                </div>
               ) : sesi && masihWaktu ? (
                 <Link href={`/tryout/${sesi.id}`} className={kelasTombolUtama}>
                   Lanjutkan

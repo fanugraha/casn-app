@@ -21,6 +21,7 @@ Menerima notifikasi pembayaran Lynk.id dan mengaktifkan premium lewat RPC `prose
 5. Bila `LYNK_EVENT_SUKSES` kosong atau nama event berbeda → catat nama event + `refId` + daftar keys (tanpa nilai/PII) lalu balas **200** `{"ok":true,"ignored":"..."}` tanpa menyentuh DB.
 6. Validasi payload dengan Zod (`refId`, `messageId`, nominal angka ≥ 0, email/ kosong). Gagal → **400**.
 7. Panggil `proses_pembayaran` → status: `diterapkan` · `menunggu_daftar` · `perlu_cek` · `duplikat`.
+   - Produk ditentukan DB dari nominal: `>= harga_paket` → Paket Lengkap; `>= harga_eceran` (dan `< harga_paket`) → Eceran. Eceran dicocokkan dengan niat beli aktif (`pesanan_eceran`) peserta; bila tidak ada niat yang cocok → `perlu_cek`.
 8. Respons: **200** = diproses/diabaikan, **400** = payload/event tidak valid, **401** = signature salah, **500** = secret kosong / RPC gagal (Lynk boleh kirim ulang).
 
 ## Keamanan & race condition
