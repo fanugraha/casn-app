@@ -12,10 +12,10 @@ export function KartuPaketLengkapSkeleton() {
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col gap-4 rounded-card border border-neutral-100 bg-background p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+      className="flex h-full flex-col gap-4 rounded-card border border-neutral-100 bg-background p-5 shadow-sm"
     >
       <span className="sr-only">Memuat info Paket Lengkap…</span>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-2">
         <div className="flex items-center gap-2">
           <Skeleton className="h-5 w-36" />
           <Skeleton className="h-5 w-24 rounded-full" />
@@ -23,7 +23,7 @@ export function KartuPaketLengkapSkeleton() {
         <Skeleton className="h-4 w-72 max-w-full" />
         <Skeleton className="h-4 w-52 max-w-full" />
       </div>
-      <Skeleton className="h-11 w-full sm:w-44" />
+      <Skeleton className="h-11 w-full" />
     </div>
   );
 }
@@ -48,9 +48,9 @@ export async function KartuPaketLengkap({
   return (
     <Card
       id="paket-lengkap"
-      className="flex flex-col gap-4 border-brand-100 bg-gradient-to-br from-brand-50 to-orange-50 sm:flex-row sm:items-center sm:justify-between"
+      className="flex h-full flex-col gap-4 border-brand-100 bg-gradient-to-br from-brand-50 to-orange-50"
     >
-      <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex flex-1 flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-lg font-extrabold text-brand-700">
             Paket Lengkap
@@ -82,8 +82,13 @@ export async function KartuPaketLengkap({
         )}
       </div>
 
-      <div className="shrink-0">
-        <TombolBeliPaket email={email} checkoutUrl={checkoutUrl} harga={harga} />
+      <div className="mt-auto">
+        <TombolBeliPaket
+          email={email}
+          checkoutUrl={checkoutUrl}
+          harga={harga}
+          className="w-full"
+        />
       </div>
     </Card>
   );

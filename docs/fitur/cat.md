@@ -44,6 +44,13 @@ Peserta bisa mengerjakan tryout SKD dengan timer dari server, jawaban tersimpan 
 | Jawaban setelah selesai | RPC menolak `SUDAH_SELESAI`; antrean mengosongkan diri dan mengarahkan ke hasil. |
 | XSS lewat gambar | Gambar soal/opsi diunggah ke Storage privat `soal` dan tampil via signed URL berumur 6 jam yang dibuat server; URL `http(s)` hanya `http:`/`https:`; konten soal dirender sebagai teks (`whitespace-pre-wrap`), bukan HTML mentah. |
 
+## Navigasi nomor soal (2026-12-21)
+- Panel nomor soal desktop sticky di dalam viewport dengan area grid yang bisa digulir sendiri (tidak perlu scroll halaman sampai bawah).
+- Tab kategori Semua/TWK/TIU/TKP menampilkan jumlah soal per kategori.
+- Input "Ke nomor" + tombol Buka untuk lompat langsung ke nomor tertentu (validasi 1–110, pesan galat ramah).
+- Mobile: tombol "Nomor soal (x/110)" di header membuka bottom sheet berisi tab + lompat nomor + grid dengan scroll internal; memilih nomor menutup sheet.
+- Navigasi keyboard (← →, A–E, R) tidak berubah dan diabaikan saat fokus di input/sheet.
+
 ## Tampilan (4 keadaan)
 - Loading: `loading.tsx` + Suspense skeleton untuk dashboard, CAT, dan hasil.
 - Kosong: dashboard "Belum ada tryout"; tryout tanpa soal "Soal belum tersedia".

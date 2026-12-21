@@ -77,7 +77,7 @@ export async function DaftarTryout({
 
   if (daftarTryout.length === 0) {
     return (
-      <Card className="flex flex-col items-center gap-2 text-center">
+      <Card className="flex flex-col items-center gap-2 text-center sm:col-span-2 xl:col-span-3">
         <h2 className="text-base font-semibold text-foreground">Belum ada tryout</h2>
         <p className="max-w-sm text-sm text-neutral-500">
           Saat ini belum ada tryout yang bisa dikerjakan. Cek lagi nanti, ya.
@@ -89,7 +89,7 @@ export async function DaftarTryout({
   const sekarang = new Date().getTime();
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
       {daftarTryout.map((t) => {
         const punyaAksesEceran = apakahPremium(aksesEceran.get(t.id));
         const bolehDikerjakan = t.gratis || premium || punyaAksesEceran;
@@ -98,11 +98,8 @@ export async function DaftarTryout({
         const masihWaktu = Boolean(sesi) && Number.isFinite(batasMs) && batasMs > sekarang;
 
         return (
-          <Card
-            key={t.id}
-            className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex min-w-0 flex-col gap-1.5">
+          <Card key={t.id} className="flex h-full flex-col gap-4">
+            <div className="flex flex-1 flex-col gap-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-semibold text-foreground">{t.judul}</h2>
                 {t.gratis ? (
@@ -120,10 +117,10 @@ export async function DaftarTryout({
               <p className="text-xs text-neutral-500">Durasi {t.durasi_menit} menit</p>
             </div>
 
-            <div className="flex shrink-0 flex-col gap-2 sm:items-end">
+            <div className="mt-auto flex flex-col gap-2">
               {!bolehDikerjakan ? (
-                <div className="flex flex-col gap-2 sm:items-end">
-                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Badge tone="warning">Terkunci</Badge>
                     {hargaEceran !== null ? (
                       <span className="text-xs font-medium text-neutral-500">
@@ -139,15 +136,17 @@ export async function DaftarTryout({
                         email={email}
                         harga={hargaEceran}
                         checkoutUrl={checkoutUrlEceran}
+                        className="w-full"
                       />
                       <TautanTombol
                         href="/dashboard#paket-lengkap"
                         variant="secondary"
                         size="sm"
+                        className="w-full"
                       >
                         Atau ambil Paket Lengkap
                       </TautanTombol>
-                      <p className="max-w-[240px] text-xs text-neutral-500 sm:text-right">
+                      <p className="text-xs text-neutral-500">
                         1 paket soal membuka tryout ini + pembahasan.
                       </p>
                     </>
@@ -155,7 +154,7 @@ export async function DaftarTryout({
                     <>
                       <p
                         role="alert"
-                        className="flex flex-wrap items-center justify-end gap-2 text-xs text-danger-700"
+                        className="flex flex-wrap items-center gap-2 text-xs text-danger-700"
                       >
                         Harga paket soal belum bisa dimuat.
                         <TombolCobaLagi label="Coba muat harga" />
@@ -164,13 +163,14 @@ export async function DaftarTryout({
                         href="/dashboard#paket-lengkap"
                         variant="secondary"
                         size="sm"
+                        className="w-full"
                       >
                         Ambil Paket Lengkap
                       </TautanTombol>
                     </>
                   ) : (
                     <>
-                      <p className="max-w-[240px] text-xs text-neutral-500 sm:text-right">
+                      <p className="text-xs text-neutral-500">
                         Harga paket soal belum diatur. Hubungi admin atau ambil
                         Paket Lengkap.
                       </p>
@@ -178,6 +178,7 @@ export async function DaftarTryout({
                         href="/dashboard#paket-lengkap"
                         variant="secondary"
                         size="sm"
+                        className="w-full"
                       >
                         Ambil Paket Lengkap
                       </TautanTombol>
@@ -185,11 +186,11 @@ export async function DaftarTryout({
                   )}
                 </div>
               ) : sesi && masihWaktu ? (
-                <Link href={`/tryout/${sesi.id}`} className={kelasTombolUtama}>
+                <Link href={`/tryout/${sesi.id}`} className={`${kelasTombolUtama} w-full`}>
                   Lanjutkan
                 </Link>
               ) : sesi && !masihWaktu ? (
-                <Link href={`/hasil/${sesi.id}`} className={kelasTombolSekunder}>
+                <Link href={`/hasil/${sesi.id}`} className={`${kelasTombolSekunder} w-full`}>
                   Lihat hasil
                 </Link>
               ) : (
@@ -199,6 +200,6 @@ export async function DaftarTryout({
           </Card>
         );
       })}
-    </div>
+    </>
   );
 }
