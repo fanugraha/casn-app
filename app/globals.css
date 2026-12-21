@@ -13,6 +13,8 @@
   --color-brand-500: #9a1f1f;
   --color-brand-600: #7a1618;
   --color-brand-700: #5c1012;
+  --color-brand-800: #4a0d0f;
+  --color-brand-900: #3a0a0c;
 
   /* Sukses */
   --color-success-50: #f0fdf4;
@@ -33,21 +35,33 @@
   --color-warning-600: #ea580c;
   --color-warning-700: #c2410c;
 
-  /* Netral tambahan */
+  /* Netral (senada Kelasxtra/Al Faiz: slate) */
+  --color-neutral-50: #f8fafc;
   --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
   --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+
+  /* Aksen pencapaian */
+  --color-gold-100: #fdf3d8;
+  --color-gold-500: #c9a227;
+  --color-gold-600: #ab8720;
 
   /* Permukaan & teks */
   --color-background: #ffffff;
-  --color-foreground: #171717;
+  --color-foreground: #0f172a;
 
   /* Font */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), var(--font-source-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Radius & bayangan */
-  --radius-control: 0.625rem;
-  --radius-card: 0.875rem;
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
 
   /* Animasi */
   --animate-shimmer: shimmer 1.5s infinite;
@@ -87,6 +101,59 @@ body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Fallback fokus keyboard yang konsisten (WCAG 2.4.7). */
+:where(a, button, summary, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 60;
+  border-radius: var(--radius-control);
+  background: var(--color-brand-600);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.skip-link:focus {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

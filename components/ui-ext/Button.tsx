@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "warning" | "glass" | "amber";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
@@ -12,6 +12,12 @@ const variants: Record<Variant, string> = {
     "bg-transparent text-neutral-500 hover:bg-neutral-100 focus-visible:outline-brand-600",
   danger:
     "bg-danger-600 text-white hover:bg-danger-700 focus-visible:outline-danger-600",
+  warning:
+    "bg-warning-600 font-bold text-white hover:bg-warning-700 focus-visible:outline-amber-300",
+  glass:
+    "border border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:outline-amber-300",
+  amber:
+    "bg-amber-400 font-bold text-brand-900 hover:bg-amber-300 focus-visible:outline-amber-300",
 };
 
 const sizes: Record<Size, string> = {

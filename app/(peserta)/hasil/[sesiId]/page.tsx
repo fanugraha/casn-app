@@ -4,11 +4,14 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { sedangPremium, wajibLogin } from "@/lib/auth";
+import { apakahPremium } from "@/lib/premium";
 import { rpcSelesaikanTryout } from "@/lib/rpc";
 import { ambangBatasSchema, uuidSchema } from "@/lib/validation/cat";
 import { Badge } from "@/components/ui-ext/Badge";
 import { Card } from "@/components/ui-ext/Card";
 import { Skeleton } from "@/components/ui-ext/Skeleton";
+import { TawaranSkor } from "@/components/hasil/TawaranSkor";
 
 export const instant = false;
 
@@ -83,21 +86,30 @@ export default async function HasilPage({ params }: Props) {
 
   return (
     <Suspense fallback={<HasilSkeleton />}>
-      <IsiHasil tryoutId={sesi.tryout_id} skor={skor} lulus={Boolean(sesi.lulus)} />
+      <IsiHasil
+        sesiId={sesi.id}
+        tryoutId={sesi.tryout_id}
+        skor={skor}
+        lulus={Boolean(sesi.lulus)}
+      />
     </Suspense>
   );
 }
 
 async function IsiHasil({
+  sesiId,
   tryoutId,
   skor,
   lulus,
 }: {
+  sesiId: string;
   tryoutId: string;
   skor: SkorSesi;
   lulus: boolean;
 }) {
   const supabase = await createClient();
+  const profil = await wajibLogin();
+  const premium = sedangPremium(profil);
   const [tryoutRes, pengaturanRes] = await Promise.all([
     supabase.from("tryout").select("judul").eq("id", tryoutId).maybeSingle(),
     supabase.from("pengaturan").select("nilai").eq("kunci", "ambang_batas").maybeSingle(),
@@ -105,6 +117,20 @@ async function IsiHasil({
 
   if (tryoutRes.error) throw new Error("Gagal memuat tryout.");
   if (pengaturanRes.error) throw new Error("Gagal memuat ambang batas.");
+
+  const aksesRes = premium
+    ? null
+    : await supabase
+        .from("akses_eceran")
+        .select("berlaku_sampai")
+        .eq("user_id", profil.id)
+        .eq("tryout_id", tryoutId)
+        .maybeSingle();
+
+  if (aksesRes?.error) throw new Error("Gagal memuat akses pembahasan.");
+
+  const bolehPembahasan =
+    premium || apakahPremium(aksesRes?.data?.berlaku_sampai);
 
   const ambang = ambangBatasSchema.safeParse(pengaturanRes.data?.nilai);
   if (!ambang.success || !ambang.data) throw new Error("Ambang batas belum diatur.");
@@ -153,16 +179,52 @@ async function IsiHasil({
       </div>
 
       <p className="text-sm text-neutral-500">
-        Skor dihitung otomatis saat tryout selesai. Pembahasan tiap soal akan tersedia di
-        halaman ini setelah fitur pembahasan aktif.
+        Skor dihitung otomatis saat tryout selesai.
       </p>
 
-      <div>
+      {bolehPembahasan ? (
+        <Card className="flex flex-col gap-3 border-brand-100 bg-brand-50/50 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-foreground">
+              Pembahasan sudah tersedia
+            </h2>
+            <p className="mt-1 text-sm text-neutral-500">
+              Pelajari setiap soal, kunci jawaban, dan penjelasannya.
+            </p>
+          </div>
+          <Link
+            href={`/pembahasan/${sesiId}`}
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-control bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+          >
+            Buka pembahasan
+          </Link>
+        </Card>
+      ) : (
+        <TawaranSkor
+          lulus={lulus}
+          skorTotal={skor.total}
+          totalAmbang={ambang.data.twk + ambang.data.tiu + ambang.data.tkp}
+          kurang={kategori
+            .filter((item) => item.skor < item.ambang)
+            .map((item) => ({
+              label: item.label,
+              selisih: item.ambang - item.skor,
+            }))}
+        />
+      )}
+
+      <div className="flex flex-wrap gap-2">
         <Link
           href="/dashboard"
           className="inline-flex h-11 items-center justify-center rounded-control bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
         >
           Kembali ke dashboard
+        </Link>
+        <Link
+          href="/riwayat"
+          className="inline-flex h-11 items-center justify-center rounded-control bg-brand-50 px-4 text-sm font-medium text-brand-700 hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+        >
+          Lihat riwayat
         </Link>
       </div>
     </div>

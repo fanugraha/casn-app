@@ -29,6 +29,7 @@ Environment wajib (divalidasi Zod di `lib/env.ts`, app gagal start bila kosong):
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_LYNK_CHECKOUT_URL=
+NEXT_PUBLIC_LYNK_CHECKOUT_URL_SATUAN=   # opsional sementara: link Lynk Paket Eceran Rp5.000
 ```
 
 Secret Supabase Edge Function (hanya di Supabase, jangan di file/commit):
@@ -50,6 +51,7 @@ supabase secrets set LYNK_EVENT_SUKSES=<nama event pembayaran sukses>
 ## Database
 
 - Skema & RLS & RPC: `supabase/migrations/0001_schema.sql` (sumber kebenaran; perubahan = migration baru).
+- Realtime status premium: `supabase/migrations/0002_realtime_profiles.sql` (`profiles` masuk publikasi `supabase_realtime`).
 - Terapkan: `supabase link --project-ref <ref>` lalu `supabase db push`.
 - Generate tipe: `supabase gen types typescript --project-id <ref> --schema public > types/database.ts`.
 
@@ -86,7 +88,11 @@ Buka Supabase Dashboard → Authentication:
 ## Deploy webhook Lynk (Fase 3)
 
 ```bash
+supabase secrets set LYNK_MERCHANT_KEY=<merchant key Lynk>
+supabase secrets set LYNK_EVENT_SUKSES=<nama event pembayaran sukses>
 supabase functions deploy lynk-webhook --no-verify-jwt
 ```
 
-Lalu pasang URL `https://<project-ref>.supabase.co/functions/v1/lynk-webhook` di Lynk → Settings → Integrations → Webhook. Detail di `docs/fitur/webhook-lynk.md`.
+Pasang URL `https://<project-ref>.supabase.co/functions/v1/lynk-webhook` di Lynk → Settings → Integrations → Webhook. Bila `LYNK_MERCHANT_KEY` kosong, webhook membalas 500. Bila `LYNK_EVENT_SUKSES` kosong atau nama event tidak cocok, webhook membalas 200 `ignored` tanpa memproses transaksi. Detail di `docs/fitur/webhook-lynk.md` dan `docs/fitur/pembayaran-lynk.md`.
+
+`NEXT_PUBLIC_LYNK_CHECKOUT_URL` harus diisi link checkout Lynk Paket Lengkap yang asli (bukan placeholder `https://lynk.id/`), lalu restart/deploy ulang web. `NEXT_PUBLIC_LYNK_CHECKOUT_URL_SATUAN` diisi link Lynk terpisah untuk Paket Eceran Rp5.000; bila kosong, tombol eceran menampilkan pesan belum diatur. Detail model eceran di `docs/fitur/paket-eceran.md`.

@@ -36,11 +36,17 @@ export function GridNomor({ soal, indeks, jawaban, onPilih }: GridNomorProps) {
               onClick={() => onPilih(i)}
               aria-current={sekarang ? "true" : undefined}
               aria-label={`Soal ${s.nomor}, ${dijawab ? "sudah dijawab" : "belum dijawab"}${j.ragu ? ", ditandai ragu" : ""}`}
-              className={`h-10 rounded-control border text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${gaya} ${
+              className={`relative h-10 rounded-control border text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${gaya} ${
                 sekarang ? "ring-2 ring-brand-500 ring-offset-2 ring-offset-background" : ""
               }`}
             >
               {s.nomor}
+              {j.ragu ? (
+                <span
+                  aria-hidden
+                  className="absolute right-1 top-1 size-1.5 rounded-full bg-warning-600"
+                />
+              ) : null}
             </button>
           );
         })}

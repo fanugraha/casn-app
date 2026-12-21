@@ -1,12 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import {
+  daftarPembahasanSchema,
   daftarSoalSesiSchema,
   hasilTryoutSchema,
   simpanJawabanSchema,
   uuidSchema,
   type HasilTryout,
   type SimpanJawabanInput,
+  type SoalPembahasan,
   type SoalSesi,
 } from "@/lib/validation/cat";
 
@@ -29,7 +31,7 @@ export type KodeErrorRpc = KodeErrorDb | "VALIDASI" | "JARINGAN" | "TIDAK_DIKENA
 const PESAN: Record<KodeErrorRpc, string> = {
   HARUS_LOGIN: "Sesi login kamu sudah berakhir. Silakan masuk lagi.",
   TRYOUT_TIDAK_ADA: "Tryout tidak ditemukan atau sudah tidak tersedia.",
-  PERLU_PREMIUM: "Tryout ini hanya untuk peserta Paket Lengkap.",
+  PERLU_PREMIUM: "Tryout ini hanya untuk peserta Paket Lengkap atau pembeli 1 paket soal ini.",
   SESI_TIDAK_ADA: "Sesi tryout tidak ditemukan.",
   SUDAH_SELESAI: "Tryout sudah selesai.",
   WAKTU_HABIS: "Waktu pengerjaan sudah habis.",
@@ -155,6 +157,22 @@ export async function rpcSelesaikanTryout(
   if (error) return { ok: false, ...petakanError(error) };
 
   const parsed = hasilTryoutSchema.safeParse(data);
+  if (!parsed.success) return gagal("TIDAK_DIKENAL");
+  return { ok: true, data: parsed.data };
+}
+
+export async function rpcLihatPembahasan(
+  supabase: Supabase,
+  sesiId: string,
+): Promise<HasilRpc<SoalPembahasan[]>> {
+  if (!uuidSchema.safeParse(sesiId).success) return gagal("VALIDASI");
+
+  const { data, error } = await panggil(() =>
+    supabase.rpc("lihat_pembahasan", { p_sesi_id: sesiId }),
+  );
+  if (error) return { ok: false, ...petakanError(error) };
+
+  const parsed = daftarPembahasanSchema.safeParse(data ?? []);
   if (!parsed.success) return gagal("TIDAK_DIKENAL");
   return { ok: true, data: parsed.data };
 }

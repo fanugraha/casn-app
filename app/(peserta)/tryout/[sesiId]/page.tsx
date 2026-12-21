@@ -5,6 +5,10 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { rpcAmbilSoalSesi, rpcSelesaikanTryout } from "@/lib/rpc";
+import {
+  ambilUrlGambar,
+  petakanUrlGambarSoal,
+} from "@/lib/gambar-soal";
 import { uuidSchema } from "@/lib/validation/cat";
 import { CatClient } from "@/components/cat/CatClient";
 import { CatSkeleton } from "@/components/cat/CatSkeleton";
@@ -91,7 +95,21 @@ async function MuatCat({
   if (!soalRes.ok) throw new Error("Gagal memuat soal tryout.");
   if (tryoutRes.error) throw new Error("Gagal memuat tryout.");
 
-  if (soalRes.data.length === 0) {
+  const nilaiGambar = soalRes.data.flatMap((soal) => [
+    soal.gambar_url,
+    ...soal.opsi.map((opsi) => opsi.gambar_url),
+  ]);
+  const petaGambar = await petakanUrlGambarSoal(supabase, nilaiGambar);
+  const daftarSoal = soalRes.data.map((soal) => ({
+    ...soal,
+    gambar_url: ambilUrlGambar(petaGambar, soal.gambar_url),
+    opsi: soal.opsi.map((opsi) => ({
+      ...opsi,
+      gambar_url: ambilUrlGambar(petaGambar, opsi.gambar_url),
+    })),
+  }));
+
+  if (daftarSoal.length === 0) {
     return (
       <Card className="flex flex-col items-center gap-3 text-center">
         <h1 className="text-lg font-semibold text-foreground">Soal belum tersedia</h1>
@@ -112,7 +130,7 @@ async function MuatCat({
     <CatClient
       sesiId={sesiId}
       judul={tryoutRes.data?.judul ?? "Tryout"}
-      soal={soalRes.data}
+      soal={daftarSoal}
       batasWaktuIso={batasWaktuIso}
       sekarangServerIso={sekarangServerIso}
       sisaDetikAwal={sisaDetikAwal}
