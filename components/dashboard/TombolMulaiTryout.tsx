@@ -11,14 +11,14 @@ export function TombolMulaiTryout({ tryoutId }: { tryoutId: string }) {
   );
 
   return (
-    <form action={action} className="flex flex-col gap-2">
+    <form action={action} className="flex w-full flex-col gap-2">
       <input type="hidden" name="tryoutId" value={tryoutId} />
       {state?.error ? (
         <p role="alert" className="text-xs text-danger-700">
           {state.error}
         </p>
       ) : null}
-      <Button type="submit" loading={pending} disabled={pending}>
+      <Button type="submit" loading={pending} disabled={pending} className="w-full">
         {pending ? "Menyiapkan…" : "Mulai tryout"}
       </Button>
     </form>

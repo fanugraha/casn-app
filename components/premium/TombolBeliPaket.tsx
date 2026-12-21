@@ -11,12 +11,14 @@ export type TombolBeliPaketProps = {
   email: string;
   checkoutUrl: string;
   harga: number | null;
+  className?: string;
 };
 
 export function TombolBeliPaket({
   email,
   checkoutUrl,
   harga,
+  className = "",
 }: TombolBeliPaketProps) {
   const router = useRouter();
   const [terbuka, setTerbuka] = useState(false);
@@ -68,7 +70,7 @@ export function TombolBeliPaket({
 
   return (
     <>
-      <Button type="button" size="md" onClick={bukaModal}>
+      <Button type="button" size="md" onClick={bukaModal} className={className}>
         Beli Paket Lengkap
       </Button>
 

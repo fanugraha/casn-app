@@ -658,9 +658,9 @@ export function CatClient({
         </section>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-32">
-            <Card className="flex flex-col gap-3">
-              <h2 className="text-sm font-semibold text-foreground">Nomor soal</h2>
+          <div className="sticky top-28">
+            <Card className="flex max-h-[calc(100dvh-10.5rem)] flex-col gap-3">
+              <h2 className="shrink-0 text-sm font-semibold text-foreground">Nomor soal</h2>
               <GridNomor
                 soal={soal}
                 indeks={indeks}
@@ -685,8 +685,8 @@ export function CatClient({
             onClick={() => setGridTerbuka(false)}
             className="absolute inset-0 bg-foreground/40"
           />
-          <div className="absolute inset-x-0 bottom-0 max-h-[75vh] overflow-y-auto rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl motion-safe:animate-fade-slide-up">
-            <div className="mb-3 flex items-center justify-between">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-hidden rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl motion-safe:animate-fade-slide-up">
+            <div className="mb-3 flex shrink-0 items-center justify-between">
               <h2 className="text-base font-semibold text-foreground">Nomor soal</h2>
               <Button
                 type="button"

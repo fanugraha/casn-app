@@ -14,6 +14,7 @@ export type TombolBeliEceranProps = {
   email: string;
   harga: number;
   checkoutUrl: string;
+  className?: string;
 };
 
 export function TombolBeliEceran({
@@ -22,6 +23,7 @@ export function TombolBeliEceran({
   email,
   harga,
   checkoutUrl,
+  className = "",
 }: TombolBeliEceranProps) {
   const router = useRouter();
   const [terbuka, setTerbuka] = useState(false);
@@ -102,7 +104,7 @@ export function TombolBeliEceran({
 
   return (
     <>
-      <Button type="button" size="md" onClick={bukaModal}>
+      <Button type="button" size="md" onClick={bukaModal} className={className}>
         Beli 1 Paket {formatRupiah(harga)}
       </Button>
 
