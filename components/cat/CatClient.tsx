@@ -456,60 +456,33 @@ export function CatClient({
   const status = labelStatus(statusAntrean);
   const gambarSoal = urlGambarHttpAman(soalAktif.gambar_url);
   const terkunci = waktuHabis || mengakhiri;
-  const waktuMepet = sisaDetik <= 300;
+
+  const persenDijawab = soal.length > 0 ? Math.round((jumlahDijawab / soal.length) * 100) : 0;
+  const jam = Math.floor(sisaDetik / 3600);
+  const menit = Math.floor((sisaDetik % 3600) / 60);
+  const detik = sisaDetik % 60;
+  const toneTimer = sisaDetik <= 60 ? "critical" : sisaDetik <= 300 ? "warning" : "normal";
+  const warnaKotakTimer =
+    toneTimer === "critical"
+      ? "bg-danger-600"
+      : toneTimer === "warning"
+        ? "bg-warning-600"
+        : "bg-brand-600";
+  const teksTimer =
+    toneTimer === "critical"
+      ? "text-danger-600"
+      : toneTimer === "warning"
+        ? "text-warning-700"
+        : "text-neutral-700";
+  const borderTimer =
+    toneTimer === "critical"
+      ? "border-danger-100"
+      : toneTimer === "warning"
+        ? "border-warning-200"
+        : "border-neutral-200";
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="sticky top-0 z-40 -mx-4 border-b border-neutral-200 bg-background/95 px-4 py-3 shadow-sm backdrop-blur md:-mx-6 md:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold text-foreground">{judul}</h1>
-            <p className="text-xs text-neutral-500">
-              Soal {indeks + 1} dari {soal.length} · {jumlahDijawab} dijawab
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div
-              role="timer"
-              aria-label={`Sisa waktu ${formatSisa(sisaDetik)}`}
-              className={`rounded-control px-3 py-1.5 font-mono text-base font-semibold tabular-nums ${
-                waktuMepet ? "bg-danger-50 text-danger-700" : "bg-brand-50 text-brand-700"
-              }`}
-            >
-              {formatSisa(sisaDetik)}
-            </div>
-            <Button
-              type="button"
-              variant="danger"
-              size="sm"
-              onClick={() => setModalSelesai(true)}
-              loading={mengakhiri}
-              disabled={mengakhiri}
-            >
-              {mengakhiri ? "Menyelesaikan…" : "Selesai"}
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <p
-            role="status"
-            aria-live="polite"
-            className={`flex items-center gap-1.5 text-xs font-medium ${status.teksWarna}`}
-          >
-            <span aria-hidden className={`size-2 rounded-full ${status.warna}`} />
-            {status.teks}
-          </p>
-          <button
-            type="button"
-            onClick={() => setGridTerbuka(true)}
-            className="rounded-control border border-neutral-200 bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden"
-          >
-            Nomor soal ({jumlahDijawab}/{soal.length})
-          </button>
-        </div>
-      </div>
-
+    <div className="flex flex-col gap-5">
       {tabGanda ? (
         <div
           role="alert"
@@ -546,129 +519,227 @@ export function CatClient({
         </p>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_240px]">
-        <section id="soal-view" className="flex scroll-mt-28 flex-col gap-4">
-          <Card className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Badge tone="brand">{LABEL_KATEGORI[soalAktif.kategori]}</Badge>
-                <span className="text-sm font-medium text-neutral-500">
-                  Soal {soalAktif.nomor}
-                </span>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex flex-col gap-6">
+          <Card className="p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="mb-1 text-sm font-semibold text-brand-600">Tryout</p>
+                <h1 className="text-xl font-bold tracking-tight text-slate-800">{judul}</h1>
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={`mt-2 flex items-center gap-1.5 text-xs font-medium ${status.teksWarna}`}
+                >
+                  <span aria-hidden className={`size-2 rounded-full ${status.warna}`} />
+                  {status.teks}
+                </p>
               </div>
-              <Button
-                type="button"
-                variant={jawabanAktif.ragu ? "secondary" : "ghost"}
-                size="sm"
-                onClick={() => toggleRagu(soalAktif.soal_id)}
-                aria-pressed={jawabanAktif.ragu}
-                disabled={terkunci}
-              >
-                {jawabanAktif.ragu ? "Ditandai ragu" : "Tandai ragu"}
-              </Button>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-semibold text-neutral-700">
+                  {jumlahDijawab}/{soal.length} soal terjawab
+                </p>
+                <div className="mt-1.5 h-2 w-32 overflow-hidden rounded-full bg-neutral-100 sm:w-40">
+                  <div
+                    className="h-full rounded-full bg-brand-500 transition-all"
+                    style={{ width: `${persenDijawab}%` }}
+                  />
+                </div>
+              </div>
             </div>
 
-            {soalAktif.pertanyaan.trim() ? (
-              <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
-                {soalAktif.pertanyaan}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-4 lg:hidden">
+              <div
+                role="timer"
+                aria-label={`Sisa waktu ${formatSisa(sisaDetik)}`}
+                className={`rounded-control px-3 py-1.5 font-mono text-base font-semibold tabular-nums ${
+                  sisaDetik <= 300
+                    ? "bg-danger-50 text-danger-700"
+                    : "bg-brand-50 text-brand-700"
+                }`}
+              >
+                {formatSisa(sisaDetik)}
               </div>
-            ) : null}
-
-            {gambarSoal ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={gambarSoal}
-                alt={`Gambar soal nomor ${soalAktif.nomor}`}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="max-h-80 w-auto max-w-full rounded-control border border-neutral-100"
-              />
-            ) : null}
-
-            <div className="flex flex-col gap-2" role="group" aria-label="Pilihan jawaban">
-              {soalAktif.opsi.map((opsi) => {
-                const dipilih = jawabanAktif.opsiId === opsi.id;
-                const gambarOpsi = urlGambarHttpAman(opsi.gambar_url);
-                return (
-                  <button
-                    key={opsi.id}
-                    type="button"
-                    onClick={() => pilihOpsi(soalAktif.soal_id, opsi.id)}
-                    disabled={terkunci}
-                    aria-pressed={dipilih}
-                    className={`flex w-full items-start gap-3 rounded-control border px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60 ${
-                      dipilih
-                        ? "border-brand-500 bg-brand-50 text-brand-700"
-                        : "border-neutral-200 bg-background text-foreground hover:border-brand-200 hover:bg-brand-50/40"
-                    }`}
-                  >
-                    <span
-                      aria-hidden
-                      className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                        dipilih
-                          ? "bg-brand-600 text-white"
-                          : "border border-neutral-200 bg-background text-neutral-500"
-                      }`}
-                    >
-                      {opsi.label}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-2">
-                      {opsi.teks.trim() ? (
-                        <span className="whitespace-pre-wrap text-sm leading-relaxed">
-                          {opsi.teks}
-                        </span>
-                      ) : null}
-                      {gambarOpsi ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={gambarOpsi}
-                          alt={`Gambar opsi ${opsi.label}`}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="max-h-48 w-auto max-w-full rounded-control border border-neutral-100"
-                        />
-                      ) : null}
-                    </span>
-                  </button>
-                );
-              })}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGridTerbuka(true)}
+                  className="h-10 rounded-control border border-neutral-200 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                >
+                  Nomor soal ({jumlahDijawab}/{soal.length})
+                </button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setModalSelesai(true)}
+                  loading={mengakhiri}
+                  disabled={mengakhiri}
+                >
+                  {mengakhiri ? "Menyelesaikan…" : "Selesai"}
+                </Button>
+              </div>
             </div>
           </Card>
 
-          <div className="flex items-center justify-between gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => pindahKe(indeks - 1)}
-              disabled={indeks === 0}
-            >
-              Sebelumnya
-            </Button>
-            <span className="hidden text-center text-xs text-neutral-500 sm:block">
-              ← → pindah soal · A–E pilih · R ragu
-            </span>
-            <Button
-              type="button"
-              onClick={() => pindahKe(indeks + 1)}
-              disabled={indeks === soal.length - 1}
-            >
-              Berikutnya
-            </Button>
-          </div>
-        </section>
+          <section id="soal-view" className="flex scroll-mt-4 flex-col gap-6">
+            <Card className="p-6 sm:p-8">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-semibold text-brand-600">
+                    Soal Nomor {soalAktif.nomor}
+                  </p>
+                  <Badge tone="neutral">{LABEL_KATEGORI[soalAktif.kategori]}</Badge>
+                </div>
+                <Button
+                  type="button"
+                  variant={jawabanAktif.ragu ? "secondary" : "ghost"}
+                  size="sm"
+                  onClick={() => toggleRagu(soalAktif.soal_id)}
+                  aria-pressed={jawabanAktif.ragu}
+                  disabled={terkunci}
+                  className={
+                    jawabanAktif.ragu
+                      ? "border border-warning-200 bg-warning-50 text-warning-700 hover:bg-warning-100"
+                      : "border border-neutral-300 text-neutral-500 hover:bg-neutral-50"
+                  }
+                >
+                  {jawabanAktif.ragu ? "★ Ditandai" : "☆ Tandai ragu-ragu"}
+                </Button>
+              </div>
 
-        <aside className="hidden lg:block">
-          <div className="sticky top-28">
-            <Card className="flex max-h-[calc(100dvh-9rem)] flex-col gap-3">
-              <h2 className="shrink-0 text-sm font-semibold text-foreground">Nomor soal</h2>
-              <GridNomor
-                soal={soal}
-                indeks={indeks}
-                jawaban={jawaban}
-                onPilih={pindahKe}
-              />
+              {soalAktif.pertanyaan.trim() ? (
+                <div className="mb-6 whitespace-pre-wrap text-base leading-relaxed text-slate-800">
+                  {soalAktif.pertanyaan}
+                </div>
+              ) : null}
+
+              {gambarSoal ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={gambarSoal}
+                  alt={`Gambar soal nomor ${soalAktif.nomor}`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="mb-6 max-h-80 w-auto max-w-full rounded-lg border border-neutral-200"
+                />
+              ) : null}
+
+              <div className="flex flex-col gap-3" role="group" aria-label="Pilihan jawaban">
+                {soalAktif.opsi.map((opsi) => {
+                  const dipilih = jawabanAktif.opsiId === opsi.id;
+                  const gambarOpsi = urlGambarHttpAman(opsi.gambar_url);
+                  return (
+                    <button
+                      key={opsi.id}
+                      type="button"
+                      onClick={() => pilihOpsi(soalAktif.soal_id, opsi.id)}
+                      disabled={terkunci}
+                      aria-pressed={dipilih}
+                      className={`flex w-full items-center gap-4 rounded-xl border-2 px-5 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-60 ${
+                        dipilih
+                          ? "border-brand-500 bg-brand-50 text-slate-800"
+                          : "border-neutral-200 bg-background text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50"
+                      }`}
+                    >
+                      <span
+                        aria-hidden
+                        className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                          dipilih
+                            ? "bg-brand-600 text-white"
+                            : "bg-neutral-100 text-neutral-500"
+                        }`}
+                      >
+                        {opsi.label}
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-2">
+                        {opsi.teks.trim() ? (
+                          <span
+                            className={`whitespace-pre-wrap text-sm leading-relaxed sm:text-base ${
+                              dipilih ? "font-medium" : ""
+                            }`}
+                          >
+                            {opsi.teks}
+                          </span>
+                        ) : null}
+                        {gambarOpsi ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={gambarOpsi}
+                            alt={`Gambar opsi ${opsi.label}`}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="max-h-48 w-auto max-w-full rounded-lg border border-neutral-200"
+                          />
+                        ) : null}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </Card>
+
+            <div className="flex items-center justify-between gap-3">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => pindahKe(indeks - 1)}
+                disabled={indeks === 0}
+                className="border border-neutral-300 bg-background px-5 text-neutral-600 hover:bg-neutral-50"
+              >
+                Sebelumnya
+              </Button>
+              <span className="hidden text-center text-xs text-neutral-500 sm:block">
+                ← → pindah soal · A–E pilih · R ragu
+              </span>
+              <Button
+                type="button"
+                onClick={() => pindahKe(indeks + 1)}
+                disabled={indeks === soal.length - 1}
+                className="px-6"
+              >
+                Soal Selanjutnya
+              </Button>
+            </div>
+          </section>
+        </div>
+
+        <aside className="hidden lg:flex lg:sticky lg:top-6 lg:flex-col lg:gap-4">
+          <div
+            className={`rounded-card border bg-background p-5 shadow-sm transition-colors ${borderTimer}`}
+          >
+            <p className={`mb-3 text-sm font-semibold ${teksTimer}`}>
+              {toneTimer === "critical" ? "Waktu hampir habis!" : "Sisa Waktu"}
+            </p>
+            <div
+              className={`flex gap-2 ${toneTimer === "critical" ? "motion-safe:animate-pulse" : ""}`}
+            >
+              {jam > 0 ? <KotakWaktu nilai={jam} label="Jam" warna={warnaKotakTimer} /> : null}
+              <KotakWaktu nilai={menit} label="Menit" warna={warnaKotakTimer} />
+              <KotakWaktu nilai={detik} label="Detik" warna={warnaKotakTimer} />
+            </div>
           </div>
+
+          <div className="rounded-card border border-neutral-200 bg-background p-5 shadow-sm">
+            <p className="mb-3 text-sm font-semibold text-neutral-700">Daftar Soal</p>
+            <GridNomor
+              soal={soal}
+              indeks={indeks}
+              jawaban={jawaban}
+              onPilih={pindahKe}
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setModalSelesai(true)}
+            loading={mengakhiri}
+            disabled={mengakhiri}
+            className="h-12 w-full border-2 border-danger-100 bg-background font-semibold text-danger-700 hover:bg-danger-50"
+          >
+            {mengakhiri ? "Menyelesaikan…" : "Akhiri Ujian"}
+          </Button>
         </aside>
       </div>
 
@@ -685,9 +756,9 @@ export function CatClient({
             onClick={() => setGridTerbuka(false)}
             className="absolute inset-0 bg-foreground/40"
           />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-hidden rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl motion-safe:animate-fade-slide-up">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-y-auto rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl motion-safe:animate-fade-slide-up">
             <div className="mb-3 flex shrink-0 items-center justify-between">
-              <h2 className="text-base font-semibold text-foreground">Nomor soal</h2>
+              <h2 className="text-base font-semibold text-foreground">Daftar Soal</h2>
               <Button
                 type="button"
                 variant="ghost"
@@ -756,6 +827,25 @@ export function CatClient({
       </Modal>
 
       {toast ? <Toast key={toast.id} pesan={toast.pesan} tone={toast.tone} /> : null}
+    </div>
+  );
+}
+
+function KotakWaktu({
+  nilai,
+  label,
+  warna,
+}: {
+  nilai: number;
+  label: string;
+  warna: string;
+}) {
+  return (
+    <div className={`${warna} min-w-[64px] flex-1 rounded-control px-4 py-3 text-center transition-colors`}>
+      <div className="text-2xl font-bold text-white">
+        {String(nilai).padStart(2, "0")}
+      </div>
+      <div className="mt-0.5 text-[11px] text-white/80">{label}</div>
     </div>
   );
 }

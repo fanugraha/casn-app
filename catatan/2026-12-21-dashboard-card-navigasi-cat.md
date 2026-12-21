@@ -7,7 +7,7 @@ Umpan balik owner: pilihan paket di dashboard belum berbentuk kartu; di CAT, nom
 ## Keputusan atau temuan
 
 - Dashboard (`app/(peserta)/dashboard/page.tsx`, `components/dashboard/DaftarTryout.tsx`, `components/premium/KartuPaketLengkap.tsx`): Paket Lengkap + tryout menjadi grid kartu `sm:grid-cols-2 xl:grid-cols-3`; kartu vertikal `h-full` dengan tombol aksi full-width di bawah. Skeleton mengikuti bentuk kartu.
-- CAT (`components/cat/GridNomor.tsx`, `components/cat/CatClient.tsx`): panel nomor desktop sticky `top-28`; area grid dibuat scroll sendiri dengan tinggi maksimum tetap 420px (`max-h-[420px] overflow-y-auto overscroll-contain`, mengikuti pola `ProgressBar` di `kelasxtra-frontend`) sehingga kartu selalu utuh di layar. Ditambah tab kategori Semua/TWK/TIU/TKP, input lompat nomor (validasi 1–110), dan bottom sheet mobile ber-layout flex dengan scroll internal.
+- CAT (`components/cat/GridNomor.tsx`, `components/cat/CatClient.tsx`): tata letak mengikuti template `kelasxtra-frontend/src/pages/dashboard/ExamAttempt.jsx` + `components/exam/ProgressBar.jsx`: grid desktop `1fr / 300px`, kartu judul + progress terjawab, kartu soal padding 6–8, opsi `border-2`, sidebar sticky berisi kartu Sisa Waktu (Jam/Menit/Detik), kartu Daftar Soal 5 kolom dengan scroll internal `max-h-[420px]`, legenda 4 status, dan tombol Akhiri Ujian. Tab kategori & input lompat nomor dihapus agar proporsional dengan template; mobile memakai kontrol ringkas di kartu judul + bottom sheet Daftar Soal.
 - Tanpa perubahan DB/RPC/keamanan; state filter/lompat hanya lokal di komponen.
 
 ## Alasan

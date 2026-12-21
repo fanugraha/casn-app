@@ -44,12 +44,11 @@ Peserta bisa mengerjakan tryout SKD dengan timer dari server, jawaban tersimpan 
 | Jawaban setelah selesai | RPC menolak `SUDAH_SELESAI`; antrean mengosongkan diri dan mengarahkan ke hasil. |
 | XSS lewat gambar | Gambar soal/opsi diunggah ke Storage privat `soal` dan tampil via signed URL berumur 6 jam yang dibuat server; URL `http(s)` hanya `http:`/`https:`; konten soal dirender sebagai teks (`whitespace-pre-wrap`), bukan HTML mentah. |
 
-## Navigasi nomor soal (2026-12-21)
-- Panel nomor soal desktop sticky di dalam viewport dengan area grid bergulir sendiri setinggi maksimum 420px (pola `max-h-[420px] overflow-y-auto` seperti `ProgressBar` kelasxtra-frontend); tidak perlu scroll halaman sampai bawah.
-- Tab kategori Semua/TWK/TIU/TKP menampilkan jumlah soal per kategori.
-- Input "Ke nomor" + tombol Buka untuk lompat langsung ke nomor tertentu (validasi 1–110, pesan galat ramah).
-- Mobile: tombol "Nomor soal (x/110)" di header membuka bottom sheet berisi tab + lompat nomor + grid dengan scroll internal; memilih nomor menutup sheet.
-- Navigasi keyboard (← →, A–E, R) tidak berubah dan diabaikan saat fokus di input/sheet.
+## Tata letak & navigasi nomor soal (2026-12-21)
+- Tata letak mengikuti template `kelasxtra-frontend/src/pages/dashboard/ExamAttempt.jsx`: grid `1fr / 300px` (desktop), kartu judul + progress terjawab, kartu soal (padding 6–8), pilihan jawaban `border-2 rounded-xl px-5 py-4`, baris tombol Sebelumnya / Soal Selanjutnya.
+- Sidebar kanan (sticky): kartu **Sisa Waktu** (kotak Jam/Menit/Detik, warna brand → warning ≤5 menit → danger ≤1 menit), kartu **Daftar Soal** dengan grid 5 kolom `max-h-[420px] overflow-y-auto` (pola `ProgressBar` kelasxtra-frontend), legenda 4 status (Soal aktif, Terjawab, Belum dijawab, Ditandai ragu-ragu), dan tombol **Akhiri Ujian**.
+- Mobile: kontrol ringkas di kartu judul (timer, tombol Nomor soal, Selesai); tombol Nomor soal membuka bottom sheet berisi Daftar Soal yang bisa digulir; memilih nomor menutup sheet.
+- Status antrean simpan jawaban tetap tampil di kartu judul; navigasi keyboard (← →, A–E, R) tidak berubah dan diabaikan saat sheet terbuka.
 
 ## Tampilan (4 keadaan)
 - Loading: `loading.tsx` + Suspense skeleton untuk dashboard, CAT, dan hasil.
