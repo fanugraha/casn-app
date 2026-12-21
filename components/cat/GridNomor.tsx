@@ -125,7 +125,7 @@ export function GridNomor({ soal, indeks, jawaban, onPilih }: GridNomorProps) {
         </p>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="max-h-[420px] min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
         <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10 lg:grid-cols-6">
           {daftar.map(({ s, i }) => {
             const j = jawaban[s.soal_id] ?? { opsiId: null, ragu: false };

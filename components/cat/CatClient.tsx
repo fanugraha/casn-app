@@ -659,7 +659,7 @@ export function CatClient({
 
         <aside className="hidden lg:block">
           <div className="sticky top-28">
-            <Card className="flex max-h-[calc(100dvh-10.5rem)] flex-col gap-3">
+            <Card className="flex max-h-[calc(100dvh-9rem)] flex-col gap-3">
               <h2 className="shrink-0 text-sm font-semibold text-foreground">Nomor soal</h2>
               <GridNomor
                 soal={soal}
