@@ -55,6 +55,12 @@ supabase secrets set LYNK_EVENT_SUKSES=<nama event pembayaran sukses>
 - Terapkan: `supabase link --project-ref <ref>` lalu `supabase db push`.
 - Generate tipe: `supabase gen types typescript --project-id <ref> --schema public > types/database.ts`.
 
+### Data dummy (4 paket tryout)
+
+- `node scripts/generate-dummy-soal.mjs` — buat ulang `dummy-soal/paket-1..4.csv` (110 soal per paket: TWK 30, TIU 35, TKP 45) + `seed.json`. Cocok untuk menguji menu Import Soal di admin.
+- `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/seed-dummy-soal.mjs` — seed 4 tryout (Paket 1 gratis, Paket 2–4 premium) ke Supabase. Idempoten: hanya menghapus data bertanda `sumber = 'Dummy internal'`.
+- Passing grade & penilaian mengikuti `pengaturan.ambang_batas` (TWK 65, TIU 80, TKP 166) dan skema `opsi_soal.nilai` (TWK/TIU benar 5, TKP 1–5).
+
 ## Struktur
 
 ```
