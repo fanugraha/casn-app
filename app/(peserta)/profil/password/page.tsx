@@ -46,7 +46,7 @@ export default async function UbahPasswordPage() {
 
       <Link
         href="/profil"
-        className="self-start text-sm font-medium text-neutral-600 transition-colors hover:text-brand-700"
+        className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-control px-1 text-sm font-medium text-neutral-600 transition-colors hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
       >
         ← Kembali ke profil
       </Link>

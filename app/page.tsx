@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PENGATURAN_CONTOH } from "@/lib/data-contoh";
 import { formatRupiah, formatTanggal } from "@/lib/format";
 import { Badge } from "@/components/ui-ext/Badge";
+import { DaftarFitur } from "@/components/ui-ext/DaftarFitur";
 import { TautanTombol } from "@/components/ui-ext/TautanTombol";
-import { SitusHeader } from "@/components/public/SitusHeader";
+import { SitusHeader, SitusHeaderSesi } from "@/components/public/SitusHeader";
 import { SitusFooter } from "@/components/public/SitusFooter";
 
 export const metadata: Metadata = {
@@ -103,9 +105,9 @@ const FAQ = [
 ];
 
 const KOMPOSISI = [
-  { label: "TWK", jumlah: 30, lebar: "w-[27%]" },
-  { label: "TIU", jumlah: 35, lebar: "w-[32%]" },
-  { label: "TKP", jumlah: 45, lebar: "w-[41%]" },
+  { label: "TWK", jumlah: 30 },
+  { label: "TIU", jumlah: 35 },
+  { label: "TKP", jumlah: 45 },
 ];
 
 export default function Home() {
@@ -113,7 +115,9 @@ export default function Home() {
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-background">
-      <SitusHeader />
+      <Suspense fallback={<SitusHeader />}>
+        <SitusHeaderSesi />
+      </Suspense>
 
       <main id="konten-utama" tabIndex={-1} className="flex-1 outline-none">
         <section className="relative overflow-hidden border-b border-brand-700 bg-brand-600 text-white">
@@ -140,7 +144,7 @@ export default function Home() {
               </p>
               <div className="flex flex-wrap gap-3">
                 <TautanTombol
-                  href="/daftar"
+                  href="/daftar?next=/dashboard"
                   variant="amber"
                   size="lg"
                   className="rounded-xl px-7"
@@ -163,7 +167,11 @@ export default function Home() {
               </ul>
             </div>
 
-            <div className="relative">
+            <div
+              className="relative"
+              role="img"
+              aria-label="Contoh tampilan tryout CAT: timer, soal nomor 12 dari 110, lima pilihan jawaban, dan grid nomor soal"
+            >
               <div className="rounded-2xl border border-neutral-100 bg-background p-4 shadow-2xl">
                 <div className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-3">
                   <div>
@@ -359,12 +367,15 @@ export default function Home() {
                   </p>
                 </div>
                 <p className="font-display text-4xl font-extrabold text-slate-800">Rp0</p>
-                <ul className="flex flex-1 flex-col gap-2 text-sm text-neutral-600">
-                  <li>1 tryout gratis</li>
-                  <li>Skor TWK, TIU, TKP + total</li>
-                  <li>Perbandingan ambang batas</li>
-                  <li>Riwayat pengerjaan</li>
-                </ul>
+                <DaftarFitur
+                  className="flex-1"
+                  items={[
+                    "1 tryout gratis",
+                    "Skor TWK, TIU, TKP + total",
+                    "Perbandingan ambang batas",
+                    "Riwayat pengerjaan",
+                  ]}
+                />
                 <TautanTombol
                   href="/daftar?next=/dashboard"
                   variant="primary"
@@ -378,9 +389,7 @@ export default function Home() {
               <div className="flex flex-col gap-4 rounded-2xl border border-brand-100 bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <Badge tone="brand">Per 1 Tryout</Badge>
-                  <span className="text-xs text-neutral-500">
-                    Per 1 paket soal
-                  </span>
+                  <span className="text-xs text-neutral-500">Sekali bayar</span>
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-slate-800">
@@ -394,12 +403,15 @@ export default function Home() {
                 <p className="font-display text-4xl font-extrabold text-brand-700">
                   {formatRupiah(PENGATURAN_CONTOH.hargaEceran)}
                 </p>
-                <ul className="flex flex-1 flex-col gap-2 text-sm text-neutral-600">
-                  <li>1 tryout premium pilihan (110 soal)</li>
-                  <li>Pembahasan tryout tersebut</li>
-                  <li>Skor & perbandingan ambang batas</li>
-                  <li>Aktif sampai {formatTanggal(PENGATURAN_CONTOH.premiumBerlakuSampai)}</li>
-                </ul>
+                <DaftarFitur
+                  className="flex-1"
+                  items={[
+                    "1 tryout premium pilihan (110 soal)",
+                    "Pembahasan tryout tersebut",
+                    "Skor & perbandingan ambang batas",
+                    `Aktif sampai ${formatTanggal(PENGATURAN_CONTOH.premiumBerlakuSampai)}`,
+                  ]}
+                />
                 <TautanTombol
                   href="/daftar?next=/dashboard"
                   variant="primary"
@@ -410,8 +422,8 @@ export default function Home() {
                 </TautanTombol>
               </div>
 
-              <div className="relative flex flex-col gap-4 rounded-2xl border-2 border-orange-300 bg-white p-6 shadow-lg md:scale-[1.03]">
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-orange-500 to-red-600 px-3 py-1 text-xs font-bold text-white shadow">
+              <div className="relative flex flex-col gap-4 rounded-2xl border-2 border-gold-500 bg-white p-6 shadow-lg md:scale-[1.03]">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-brand-900 shadow">
                   Paling lengkap
                 </span>
                 <div className="flex items-center justify-end gap-2">
@@ -429,12 +441,15 @@ export default function Home() {
                   </p>
                 </div>
                 <p className="font-display text-4xl font-extrabold text-brand-700">{harga}</p>
-                <ul className="flex flex-1 flex-col gap-2 text-sm text-neutral-600">
-                  <li>Semua tryout premium</li>
-                  <li>Pembahasan seluruh soal</li>
-                  <li>Riwayat & tawaran belajar</li>
-                  <li>Aktif sampai {formatTanggal(PENGATURAN_CONTOH.premiumBerlakuSampai)}</li>
-                </ul>
+                <DaftarFitur
+                  className="flex-1"
+                  items={[
+                    "Semua tryout premium",
+                    "Pembahasan seluruh soal",
+                    "Riwayat & tawaran belajar",
+                    `Aktif sampai ${formatTanggal(PENGATURAN_CONTOH.premiumBerlakuSampai)}`,
+                  ]}
+                />
                 <TautanTombol
                   href="/daftar?next=/dashboard"
                   variant="primary"
@@ -463,20 +478,18 @@ export default function Home() {
               {FAQ.map((item) => (
                 <details
                   key={item.tanya}
-                  className="group rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm open:bg-brand-50"
+                  className="group rounded-2xl border border-neutral-200 bg-white shadow-sm transition-colors open:border-brand-100 open:bg-brand-50/60"
                 >
-                  <summary className="cursor-pointer list-none text-sm font-semibold text-slate-800 marker:hidden">
-                    <span className="flex items-center justify-between gap-3">
-                      {item.tanya}
-                      <span
-                        aria-hidden
-                        className="text-lg leading-none text-brand-600 group-open:rotate-45"
-                      >
-                        +
-                      </span>
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left text-sm font-semibold text-slate-800 marker:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+                    <span>{item.tanya}</span>
+                    <span
+                      aria-hidden
+                      className="text-xl leading-none text-brand-600 motion-safe:transition-transform group-open:rotate-45"
+                    >
+                      +
                     </span>
                   </summary>
-                  <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                  <p className="px-5 pb-5 text-sm leading-relaxed text-neutral-600">
                     {item.jawab}
                   </p>
                 </details>
@@ -497,7 +510,7 @@ export default function Home() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
-                href="/daftar"
+                href="/daftar?next=/dashboard"
                 className="inline-flex h-12 items-center justify-center rounded-xl bg-amber-400 px-6 text-sm font-bold text-brand-900 transition-colors hover:bg-amber-300"
               >
                 Daftar gratis
@@ -514,21 +527,21 @@ export default function Home() {
 
         <section className="border-b border-neutral-100 bg-background">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-medium text-foreground">
+            <p className="shrink-0 text-sm font-medium text-foreground">
               Komposisi soal SKD dalam satu tryout
             </p>
             <div className="flex w-full max-w-md flex-col gap-2">
-              <div className="flex h-3 overflow-hidden rounded-full bg-neutral-100">
+              <div
+                aria-hidden
+                className="grid h-3 grid-cols-[30fr_35fr_45fr] gap-0.5 overflow-hidden rounded-full bg-neutral-100"
+              >
                 {KOMPOSISI.map((item) => (
-                  <span
-                    key={item.label}
-                    className={`${item.lebar} bg-brand-600 first:rounded-l-full last:rounded-r-full`}
-                  />
+                  <span key={item.label} className="h-full bg-brand-600" />
                 ))}
               </div>
-              <div className="flex justify-between text-xs text-neutral-500">
+              <div className="grid grid-cols-[30fr_35fr_45fr] gap-0.5 text-xs text-neutral-500">
                 {KOMPOSISI.map((item) => (
-                  <span key={item.label}>
+                  <span key={item.label} className="tabular-nums">
                     {item.label} {item.jumlah}
                   </span>
                 ))}

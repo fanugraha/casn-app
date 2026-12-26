@@ -36,6 +36,9 @@ type ToastState = {
   tone: "success" | "danger" | "warning";
 } | null;
 
+const FOKUSABEL =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const LABEL_KATEGORI: Record<SoalSesi["kategori"], string> = {
   twk: "TWK",
   tiu: "TIU",
@@ -120,6 +123,8 @@ export function CatClient({
   const [modalSelesai, setModalSelesai] = useState(false);
   const [gridTerbuka, setGridTerbuka] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
+  const panelGridRef = useRef<HTMLDivElement>(null);
+  const tombolGridRef = useRef<HTMLButtonElement>(null);
 
   const selesaiRef = useRef(false);
   const antreanRef = useRef<AntreanJawaban | null>(null);
@@ -373,14 +378,41 @@ export function CatClient({
 
   useEffect(() => {
     if (!gridTerbuka) return;
+    const tombolGrid = tombolGridRef.current;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
         setGridTerbuka(false);
+        return;
+      }
+      if (event.key !== "Tab" || !panelGridRef.current) return;
+      const daftarFokus = Array.from(
+        panelGridRef.current.querySelectorAll<HTMLElement>(FOKUSABEL),
+      );
+      if (daftarFokus.length === 0) {
+        event.preventDefault();
+        panelGridRef.current.focus();
+        return;
+      }
+      const pertama = daftarFokus[0];
+      const terakhir = daftarFokus[daftarFokus.length - 1];
+      const aktifEl = document.activeElement;
+      if (
+        event.shiftKey &&
+        (aktifEl === pertama || aktifEl === panelGridRef.current)
+      ) {
+        event.preventDefault();
+        terakhir.focus();
+      } else if (!event.shiftKey && aktifEl === terakhir) {
+        event.preventDefault();
+        pertama.focus();
       }
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      tombolGrid?.focus();
+    };
   }, [gridTerbuka]);
 
   useEffect(() => {
@@ -522,10 +554,12 @@ export function CatClient({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex flex-col gap-6">
           <Card className="p-6">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="min-w-0">
                 <p className="mb-1 text-sm font-semibold text-brand-600">Tryout</p>
-                <h1 className="text-xl font-bold tracking-tight text-slate-800">{judul}</h1>
+                <h1 className="font-display text-xl font-extrabold tracking-tight text-slate-800">
+                  {judul}
+                </h1>
                 <p
                   role="status"
                   aria-live="polite"
@@ -535,11 +569,11 @@ export function CatClient({
                   {status.teks}
                 </p>
               </div>
-              <div className="shrink-0 text-right">
+              <div className="shrink-0 sm:text-right">
                 <p className="text-sm font-semibold text-neutral-700">
                   {jumlahDijawab}/{soal.length} soal terjawab
                 </p>
-                <div className="mt-1.5 h-2 w-32 overflow-hidden rounded-full bg-neutral-100 sm:w-40">
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-neutral-100 sm:w-40">
                   <div
                     className="h-full rounded-full bg-brand-500 transition-all"
                     style={{ width: `${persenDijawab}%` }}
@@ -548,30 +582,25 @@ export function CatClient({
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-4 lg:hidden">
-              <div
-                role="timer"
-                aria-label={`Sisa waktu ${formatSisa(sisaDetik)}`}
-                className={`rounded-control px-3 py-1.5 font-mono text-base font-semibold tabular-nums ${
-                  sisaDetik <= 300
-                    ? "bg-danger-50 text-danger-700"
-                    : "bg-brand-50 text-brand-700"
-                }`}
-              >
-                {formatSisa(sisaDetik)}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setGridTerbuka(true)}
-                  className="h-10 rounded-control border border-neutral-200 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            <div className="mt-4 flex flex-col gap-3 border-t border-neutral-100 pt-4 lg:hidden">
+              <div className="flex items-center justify-between gap-3">
+                <div
+                  role="timer"
+                  aria-label={`Sisa waktu ${formatSisa(sisaDetik)}`}
+                  className={`rounded-control px-3 py-1.5 font-mono text-base font-semibold tabular-nums ${
+                    toneTimer === "critical"
+                      ? "bg-danger-50 text-danger-700"
+                      : toneTimer === "warning"
+                        ? "bg-warning-50 text-warning-700"
+                        : "bg-brand-50 text-brand-700"
+                  }`}
                 >
-                  Nomor soal ({jumlahDijawab}/{soal.length})
-                </button>
+                  {formatSisa(sisaDetik)}
+                </div>
                 <Button
                   type="button"
                   variant="danger"
-                  size="sm"
+                  size="md"
                   onClick={() => setModalSelesai(true)}
                   loading={mengakhiri}
                   disabled={mengakhiri}
@@ -579,6 +608,16 @@ export function CatClient({
                   {mengakhiri ? "Menyelesaikan…" : "Selesai"}
                 </Button>
               </div>
+              <button
+                ref={tombolGridRef}
+                type="button"
+                onClick={() => setGridTerbuka(true)}
+                aria-haspopup="dialog"
+                aria-controls="panel-daftar-nomor-cat"
+                className="inline-flex h-11 w-full items-center justify-center rounded-control border border-neutral-200 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              >
+                Nomor soal ({jumlahDijawab}/{soal.length})
+              </button>
             </div>
           </Card>
 
@@ -594,7 +633,7 @@ export function CatClient({
                 <Button
                   type="button"
                   variant={jawabanAktif.ragu ? "secondary" : "ghost"}
-                  size="sm"
+                  size="md"
                   onClick={() => toggleRagu(soalAktif.soal_id)}
                   aria-pressed={jawabanAktif.ragu}
                   disabled={terkunci}
@@ -756,13 +795,18 @@ export function CatClient({
             onClick={() => setGridTerbuka(false)}
             className="absolute inset-0 bg-foreground/40"
           />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-y-auto rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl motion-safe:animate-fade-slide-up">
+          <div
+            ref={panelGridRef}
+            id="panel-daftar-nomor-cat"
+            tabIndex={-1}
+            className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-y-auto rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl outline-none motion-safe:animate-fade-slide-up"
+          >
             <div className="mb-3 flex shrink-0 items-center justify-between">
               <h2 className="text-base font-semibold text-foreground">Daftar Soal</h2>
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="md"
                 onClick={() => setGridTerbuka(false)}
                 autoFocus
               >

@@ -71,3 +71,13 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 ## Perbaikan navigasi & kartu dashboard (2026-12-21)
 - [x] Dashboard: Paket Lengkap + daftar tryout menjadi grid kartu responsif (1/2/3 kolom), tombol aksi di bawah kartu.
 - [x] CAT: panel nomor soal sticky dengan scroll internal, tab kategori (Semua/TWK/TIU/TKP), dan input lompat nomor; bottom sheet mobile ikut diperbarui.
+
+## Kurasi UI/UX lanjutan (2026-12-27)
+- [x] Header publik sadar-sesi: pengguna login melihat `Dashboard`/`Panel Admin`, bukan `Masuk`/`Daftar` (streaming Suspense; fallback tetap).
+- [x] Landing: FAQ satu baris penuh bisa diketuk (56px), daftar fitur harga bercentang, badge Paket Lengkap memakai token gold, bar komposisi soal selaras, pratinjau CAT punya label aksesibel.
+- [x] Login/daftar mobile: hero diringkas sehingga form langsung terlihat; target sentuh nav/footer/filter dinaikkan ke 40–44px.
+- [x] Riwayat: akses pembahasan dicek nyata per sesi → label `Pembahasan terkunci` + ikon gembok; progress bar skor per kategori; filter memakai `aria-pressed`.
+- [x] Hasil: progress bar skor vs ambang batas; heading peserta diseragamkan.
+- [x] Menu profil: pola disclosure (`aria-controls`, Escape mengembalikan fokus, item 44px); bottom sheet nomor CAT/pembahasan punya focus trap + fokus kembali ke pemicu.
+- [x] Kartu Paket Lengkap di dashboard menampilkan fitur + tanggal aktif dari `pengaturan`; menu/filter admin disesuaikan target sentuh & semantik.
+- Verifikasi: lint/typecheck/build lolos; cek browser 390px & 1280px tanpa overflow horizontal; FAQ, menu profil, filter, dan label terkunci teruji; header anon/peserta/admin benar. Detail: `docs/fitur/ui-ux-audit.md`.

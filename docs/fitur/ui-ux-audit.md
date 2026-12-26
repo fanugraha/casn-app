@@ -46,3 +46,26 @@ Rujukan yang dipakai saat meninjau ulang UI Fase 4–6:
 
 ## Catatan integrasi
 - Saat integrasi backend, pertahankan pola ini: error summary + field errors, status teks + warna, filter/URL state, modal focus return, serta guard premium pembahasan.
+
+## Kurasi lanjutan (2026-12-27)
+Fokus: konsistensi visual, target sentuh mobile, dan umpan balik status yang jujur.
+
+### Perubahan
+- **Header publik:** `SitusHeaderSesi` membaca profil lewat Suspense; pengguna login melihat tombol `Dashboard` (atau `Panel Admin`), pengunjung anonim tetap `Masuk`/`Daftar`. Logo, menu, dan tombol naik ke 40px.
+- **Landing:** pratinjau CAT diberi `role="img"` + label deskriptif; daftar fitur tiap paket memakai `DaftarFitur` (ikon centang); badge/border Paket Lengkap memakai token gold; bar komposisi memakai grid proporsional 30/35/45; FAQ dipindah padding-nya ke `summary` sehingga seluruh baris (56px) bisa diketuk, jawaban tetap di dalam kartu.
+- **Auth mobile:** heading besar disembunyikan di layar kecil sehingga form login/daftar terlihat sebelum lipatan; logo tetap tampil.
+- **Dashboard & Paket Saya:** kartu Paket Lengkap membaca `harga_paket` + `premium_berlaku_sampai` sekaligus, menampilkan 3 poin fitur dan tanggal aktif; skeleton disesuaikan.
+- **Riwayat & hasil:** halaman riwayat membaca `akses_eceran` milik sendiri (atau status premium) untuk menentukan label tombol `Pembahasan terkunci` + ikon gembok; skor tiap kategori menampilkan progress bar terhadap ambang batas (disertai angka); heading diseragamkan memakai `font-display`.
+- **Navigasi & fokus:** dropdown profil memakai pola disclosure (bukan `role=menu`) dengan `aria-controls`, Escape mengembalikan fokus ke tombol, item menu 44px; bottom sheet daftar nomor di CAT dan pembahasan memiliki focus trap Tab + fokus kembali ke tombol pemicu; filter riwayat/transaksi admin memakai `aria-pressed` (bukan tab tanpa panel); tombol `Lihat semua` admin, tautan footer, nav peserta/admin, dan kontrol mobile CAT dinaikkan target sentuhnya.
+- **CAT mobile:** kartu judul disusun vertikal di layar kecil, timer + tombol `Selesai` satu baris, tombol `Nomor soal` lebar penuh; warna timer mengikuti aturan yang sama dengan sidebar (kuning ≤5 menit, merah ≤1 menit).
+- **Konsistensi halaman:** halaman legal/kontak memakai heading `font-display` + warna brand; tombol aksi utama diseragamkan tinggi 44px.
+
+### Verifikasi
+- `npm run lint`, `npm run typecheck`, `npm run build` lolos.
+- Browser 390×844 & 1280×900 pada landing, dashboard, riwayat, transaksi, paket-saya, profil, hasil, pembahasan: tanpa overflow horizontal dan tanpa target interaktif di bawah 32px pada rute peserta yang diuji.
+- Uji interaksi: FAQ terbuka via keyboard Enter, menu profil tertutup dengan Escape + fokus kembali, filter riwayat `aria-pressed`, 3 label `Pembahasan terkunci` tampil untuk akun non-premium.
+- Header publik diverifikasi untuk anon (`Masuk`/`Daftar`), peserta (`Dashboard`), dan admin (`Panel Admin`); form login mobile tampil tanpa scroll.
+
+### Catatan lanjutan
+- Harga & tanggal di landing masih memakai `PENGATURAN_CONTOH` (statis) — perlu dihubungkan ke `pengaturan` bila owner ingin landing selalu mengikuti perubahan admin.
+- CAT perlu uji visual langsung dengan sesi berjalan (akun peserta + tryout) setelah data uji tersedia.

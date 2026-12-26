@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { hargaPaketSchema } from "@/lib/validation/pembayaran";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, formatTanggal } from "@/lib/format";
 import { Badge } from "@/components/ui-ext/Badge";
 import { Card } from "@/components/ui-ext/Card";
+import { DaftarFitur } from "@/components/ui-ext/DaftarFitur";
 import { Skeleton } from "@/components/ui-ext/Skeleton";
 import { TombolCobaLagi } from "@/components/ui-ext/TombolCobaLagi";
 import { TombolBeliPaket } from "@/components/premium/TombolBeliPaket";
@@ -22,6 +23,11 @@ export function KartuPaketLengkapSkeleton() {
         </div>
         <Skeleton className="h-4 w-72 max-w-full" />
         <Skeleton className="h-4 w-52 max-w-full" />
+        <div className="mt-1 flex flex-col gap-2">
+          <Skeleton className="h-4 w-44 max-w-full" />
+          <Skeleton className="h-4 w-52 max-w-full" />
+          <Skeleton className="h-4 w-40 max-w-full" />
+        </div>
       </div>
       <Skeleton className="h-11 w-full" />
     </div>
@@ -38,12 +44,17 @@ export async function KartuPaketLengkap({
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("pengaturan")
-    .select("nilai")
-    .eq("kunci", "harga_paket")
-    .maybeSingle();
+    .select("kunci, nilai")
+    .in("kunci", ["harga_paket", "premium_berlaku_sampai"]);
 
-  const parsed = hargaPaketSchema.safeParse(data?.nilai);
+  const peta = new Map((data ?? []).map((item) => [item.kunci, item.nilai]));
+  const parsed = hargaPaketSchema.safeParse(peta.get("harga_paket"));
   const harga = parsed.success ? parsed.data : null;
+  const berlakuMentah = peta.get("premium_berlaku_sampai");
+  const berlakuSampai =
+    typeof berlakuMentah === "string" && berlakuMentah.trim() !== ""
+      ? formatTanggal(berlakuMentah)
+      : null;
 
   return (
     <Card
@@ -80,6 +91,16 @@ export async function KartuPaketLengkap({
             Harga belum diatur. Hubungi admin untuk info harga.
           </p>
         )}
+        <DaftarFitur
+          className="mt-2"
+          items={[
+            "Semua tryout premium",
+            "Pembahasan lengkap setiap soal",
+            berlakuSampai
+              ? `Aktif sampai ${berlakuSampai}`
+              : "Aktif sampai tanggal akhir akses",
+          ]}
+        />
       </div>
 
       <div className="mt-auto">

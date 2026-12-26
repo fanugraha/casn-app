@@ -11,9 +11,29 @@ import { Card } from "@/components/ui-ext/Card";
 type Filter = "semua" | "lulus" | "belum";
 
 const kelasTautanUtama =
-  "inline-flex h-10 items-center justify-center rounded-control bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
+  "inline-flex h-11 items-center justify-center rounded-control bg-brand-600 px-4 text-sm font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
 const kelasTautanSekunder =
-  "inline-flex h-10 items-center justify-center rounded-control bg-brand-50 px-4 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
+  "inline-flex h-11 items-center justify-center gap-1.5 rounded-control bg-brand-50 px-4 text-sm font-medium text-brand-700 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600";
+const kelasTautanTerkunci =
+  "inline-flex h-11 items-center justify-center gap-1.5 rounded-control border border-warning-200 bg-warning-50 px-4 text-sm font-medium text-warning-700 transition-colors hover:bg-warning-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-700";
+
+function KunciIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 shrink-0"
+    >
+      <rect x="4.5" y="9" width="11" height="8" rx="2" />
+      <path d="M7 9V6.5a3 3 0 0 1 6 0V9" />
+    </svg>
+  );
+}
 
 const FILTER: { nilai: Filter; label: string }[] = [
   { nilai: "semua", label: "Semua" },
@@ -39,7 +59,7 @@ export function RiwayatClient({
   return (
     <div className="flex flex-col gap-4">
       <div
-        role="tablist"
+        role="group"
         aria-label="Saring riwayat"
         className="flex flex-wrap gap-2"
       >
@@ -49,10 +69,9 @@ export function RiwayatClient({
             <button
               key={item.nilai}
               type="button"
-              role="tab"
-              aria-selected={aktif}
+              aria-pressed={aktif}
               onClick={() => setFilter(item.nilai)}
-              className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+              className={`inline-flex h-10 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                 aktif
                   ? "border-brand-600 bg-brand-600 text-white"
                   : "border-neutral-200 bg-background text-neutral-500 hover:border-brand-200 hover:text-foreground"
@@ -74,7 +93,11 @@ export function RiwayatClient({
       {tersaring.length === 0 ? (
         <Card className="flex flex-col items-center gap-2 text-center">
           <h2 className="text-base font-semibold text-foreground">
-            Belum ada riwayat
+            {filter === "semua"
+              ? "Belum ada riwayat"
+              : filter === "lulus"
+                ? "Belum ada tryout lulus"
+                : "Belum ada tryout belum lulus"}
           </h2>
           <p className="max-w-sm text-sm text-neutral-500">
             {filter === "semua"
@@ -120,6 +143,10 @@ export function RiwayatClient({
                   ] as const
                 ).map((k) => {
                   const memenuhi = k.skor >= k.ambang;
+                  const persen =
+                    k.ambang > 0
+                      ? Math.min(100, Math.round((k.skor / k.ambang) * 100))
+                      : 0;
                   return (
                     <div
                       key={k.label}
@@ -140,6 +167,17 @@ export function RiwayatClient({
                           / {k.ambang}
                         </span>
                       </p>
+                      <div
+                        aria-hidden
+                        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100"
+                      >
+                        <div
+                          className={`h-full rounded-full ${
+                            memenuhi ? "bg-success-600" : "bg-danger-600"
+                          }`}
+                          style={{ width: `${persen}%` }}
+                        />
+                      </div>
                     </div>
                   );
                 })}
@@ -149,12 +187,23 @@ export function RiwayatClient({
                 <Link href={`/hasil/${sesi.id}`} className={kelasTautanUtama}>
                   Lihat hasil
                 </Link>
-                <Link
-                  href={`/pembahasan/${sesi.id}`}
-                  className={kelasTautanSekunder}
-                >
-                  Buka pembahasan
-                </Link>
+                {sesi.bolehPembahasan ? (
+                  <Link
+                    href={`/pembahasan/${sesi.id}`}
+                    className={kelasTautanSekunder}
+                  >
+                    Buka pembahasan
+                  </Link>
+                ) : (
+                  <Link
+                    href={`/pembahasan/${sesi.id}`}
+                    className={kelasTautanTerkunci}
+                    aria-label="Pembahasan terkunci, pelajari cara membuka akses"
+                  >
+                    <KunciIcon />
+                    Pembahasan terkunci
+                  </Link>
+                )}
               </div>
             </Card>
           ))}

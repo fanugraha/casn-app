@@ -1,4 +1,5 @@
-import { SitusHeader } from "@/components/public/SitusHeader";
+import { Suspense } from "react";
+import { SitusHeader, SitusHeaderSesi } from "@/components/public/SitusHeader";
 import { SitusFooter } from "@/components/public/SitusFooter";
 
 export default function PublicLayout({
@@ -8,7 +9,9 @@ export default function PublicLayout({
 }) {
   return (
     <div className="flex min-h-full flex-1 flex-col bg-white">
-      <SitusHeader />
+      <Suspense fallback={<SitusHeader />}>
+        <SitusHeaderSesi />
+      </Suspense>
       <main
         id="konten-utama"
         tabIndex={-1}

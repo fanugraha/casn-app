@@ -38,6 +38,7 @@ export type SesiRiwayatContoh = {
   skorTkp: number;
   skorTotal: number;
   lulus: boolean;
+  bolehPembahasan?: boolean;
 };
 
 export const SESI_CONTOH_ID = "11111111-1111-4111-8111-111111111111";
