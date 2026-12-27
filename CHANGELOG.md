@@ -5,6 +5,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 ## [Unreleased]
 
 ### Security
+- QA/pentest 2026-12-27: header `X-Powered-By` dihapus (`poweredByHeader: false`); uji RLS/otorisasi SQL rollback, header keamanan, redirect/auth guard, webhook bertanda tangan, dan QA browser 390/1280 lolos tanpa temuan kritis/tinggi. Laporan: `docs/fitur/qa-pentest-2026-12-27.md`.
 - CSP produksi tidak lagi memakai `'unsafe-eval'` (hanya di dev); validasi Zod di server action auth; `safeNextPath` mencegah open redirect.
 - Webhook Lynk: signature SHA-256 diverifikasi timing-safe **sebelum** filter event; payload divalidasi Zod; log tanpa payload mentah/PII; event diabaikan (200) bila `LYNK_EVENT_SUKSES` belum diatur atau tidak cocok; respons 400/401/405/500 yang jelas.
 

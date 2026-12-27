@@ -82,6 +82,15 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [x] Kartu Paket Lengkap di dashboard menampilkan fitur + tanggal aktif dari `pengaturan`; menu/filter admin disesuaikan target sentuh & semantik.
 - Verifikasi: lint/typecheck/build lolos; cek browser 390px & 1280px tanpa overflow horizontal; FAQ, menu profil, filter, dan label terkunci teruji; header anon/peserta/admin benar. Detail: `docs/fitur/ui-ux-audit.md`.
 
+## QA & Pentest (2026-12-27)
+- [x] Quality gate: lint, typecheck, build lolos; `npm audit` 0 temuan; secret tidak ada di repo (hanya `.env.example`).
+- [x] RLS/otorisasi SQL rollback: anon 0 akses tabel sensitif; peserta hanya data sendiri & tidak bisa ubah premium/pengaturan; RPC lintas user/premium/admin ditolak; admin sesuai peran; `sesi_aktif` tidak bisa diakses langsung.
+- [x] Header keamanan lengkap; `X-Powered-By` dihapus (`poweredByHeader: false`); redirect anon, callback invalid, sanitasi `next`, 404 global terverifikasi.
+- [x] Webhook Lynk: 405/400/401/test_event 200; simulasi bertanda tangan sah Paket Lengkap `menunggu_daftar`, duplikat, eceran tanpa niat `perlu_cek`; data uji dihapus.
+- [x] QA browser 390/1280: 10 rute peserta + 8 rute admin lolos tanpa overflow/console error; `/admin` ditolak untuk peserta; 0 link rusak.
+- [x] Laporan: `docs/fitur/qa-pentest-2026-12-27.md`. **Rekomendasi owner:** aktifkan leaked password protection di Supabase Auth; uji guard lintas perangkat & transaksi Lynk uang nyata.
+- [ ] Uji manual lintas perangkat nyata guard 1 sesi (butuh kredensial akun uji).
+
 ## Panduan pasca-pembayaran Lynk (2026-12-27)
 - [x] Halaman publik `/sudah-bayar`: langkah cek email pembayaran → masuk/daftar dengan email sama → buka dashboard; penjelasan Lynk tidak membuat password website + tombol Masuk/Daftar.
 - [x] Banner `InfoLynk` di `/login` & `/daftar`; tautan di footer (`Bantuan Pembayaran`) dan catatan harga landing.
