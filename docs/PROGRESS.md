@@ -89,6 +89,7 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [x] Webhook Lynk: 405/400/401/test_event 200; simulasi bertanda tangan sah Paket Lengkap `menunggu_daftar`, duplikat, eceran tanpa niat `perlu_cek`; data uji dihapus.
 - [x] QA browser 390/1280: 10 rute peserta + 8 rute admin lolos tanpa overflow/console error; `/admin` ditolak untuk peserta; 0 link rusak.
 - [x] Laporan: `docs/fitur/qa-pentest-2026-12-27.md`. **Rekomendasi owner:** aktifkan leaked password protection di Supabase Auth; uji guard lintas perangkat & transaksi Lynk uang nyata.
+- [x] Uji alur penuh E2E 2026-12-27: tryout gratis (jawab, ragu, navigasi, offline→online, refresh, selesai, hasil, riwayat, pembahasan terkunci) → Paket Lengkap via webhook simulasi 69.000 (premium aktif, Paket 2 + pembahasan, filter TIU, bottom sheet) → non-premium kembali → eceran Paket 3 via webhook simulasi 5.000 (modal, niat, halaman menunggu redirect, badge 1 Paket Soal, paket-saya, transaksi/detail, tryout + pembahasan; Paket 2 tetap terkunci) → admin import 110 CSV (110 valid, 110 tersimpan, 550 opsi) lalu cleanup 110 soal; semua data uji dihapus & state akun dikembalikan baseline. Detail di `docs/fitur/qa-pentest-2026-12-27.md` §9.
 - [ ] Uji manual lintas perangkat nyata guard 1 sesi (butuh kredensial akun uji).
 
 ## Panduan pasca-pembayaran Lynk (2026-12-27)
