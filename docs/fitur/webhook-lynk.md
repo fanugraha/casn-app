@@ -34,16 +34,29 @@ Menerima notifikasi pembayaran Lynk.id dan mengaktifkan premium lewat RPC `prose
 
 ## Status setup (Fase 3)
 - [x] Kode handler siap di `supabase/functions/lynk-webhook/index.ts` (Zod, signature timing-safe, event gating, log aman)
-- [x] Deploy: `supabase functions deploy lynk-webhook --no-verify-jwt` (status ACTIVE)
-- [ ] Owner isi URL webhook di dashboard Lynk: `https://yaguspdyxggdhbowjcop.supabase.co/functions/v1/lynk-webhook`
-- [ ] `supabase secrets set LYNK_MERCHANT_KEY=<key>` (owner kirim key lewat kanal aman; jangan tulis di file/commit)
-- [ ] Owner klik **Test URL** di dashboard Lynk → cek *Webhook History* + log Edge Function → catat nama event & struktur payload di bawah
-- [ ] `supabase secrets set LYNK_EVENT_SUKSES=<nama event>` + sesuaikan path field di handler bila berbeda, lalu deploy ulang
-- [ ] Transaksi uji nyata → status `diterapkan`, premium aktif; kembalikan harga setelah selesai
+- [x] Deploy: `supabase functions deploy lynk-webhook --no-verify-jwt` (status ACTIVE, versi 11 per 2026-12-27)
+- [x] Owner isi URL webhook di dashboard Lynk: `https://yaguspdyxggdhbowjcop.supabase.co/functions/v1/lynk-webhook` (bukti tidak langsung: event `payment.received` dari Lynk tercatat di `transaksi` pada 2026-12-20 07:50 UTC)
+- [x] `supabase secrets set LYNK_MERCHANT_KEY=...` — nama secret ada dan digest cocok dengan key dari owner (diverifikasi 2026-12-27)
+- [x] Owner klik **Test URL** → `POST {"event":"test_event"}` dibalas 200 `{"ok":true,"test":true}`; event pembayaran sukses tercatat `payment.received`
+- [x] `supabase secrets set LYNK_EVENT_SUKSES=payment.received` — digest secret cocok dengan SHA-256 `payment.received` (diverifikasi 2026-12-27)
+- [ ] Transaksi uji **uang nyata** → status `diterapkan`, premium aktif; kembalikan harga setelah selesai. Simulasi webhook bertanda tangan sah (2026-12-27): Paket Lengkap Rp69.000 → `menunggu_daftar` (email uji belum terdaftar), kirim ulang → `duplikat`, eceran Rp5.000 tanpa niat beli → `perlu_cek`; baris uji dihapus kembali.
 
 ## Hasil pengamatan payload Lynk
-- Nama event pembayaran sukses: _belum diisi_
-- Path field aktual: _belum diisi_
+- Nama event pembayaran sukses: `payment.received` (top-level `event`)
+- Path field aktual:
+  - `refId` → `data.message_data.refId`
+  - `message_id` → `data.message_id`
+  - `grandTotal` → `data.message_data.totals.grandTotal` (string angka; `customerPay` tidak ada di payload aktual sehingga handler memakai `grandTotal`)
+  - `email` → `data.message_data.customer.email`
+  - `items` → `data.message_data.items` (array; item pertama dipakai fallback nominal)
+- Signature: `X-Lynk-Signature` = SHA-256(`grandTotal` + `refId` + `message_id` + `LYNK_MERCHANT_KEY`) — cocok dengan simulasi bertanda tangan sah.
+
+## Verifikasi checkout 2026-12-27
+- Dashboard peserta (non-premium) menerima 2 URL checkout dari env:
+  - Paket Lengkap: `https://lynk.id/kelasxtraofficial/lZjBp7B` — halaman Lynk menampilkan produk **Paket Lengkap Tryout SKD CPNS Rp69.000** (harga coret Rp150.000).
+  - 1 Paket Soal: `https://lynk.id/kelasxtraofficial/m7zr4dmedvy8` — halaman Lynk menampilkan produk **Paket 1 Tryout SKD CPNS — 110 Soal + Pembahasan Rp5.000** (harga coret Rp15.000).
+- Kedua halaman Lynk dapat dibuka (Cloudflare memblokir `curl` biasa; lolos di browser). Pastikan nilai env yang sama juga diisi di Vercel production.
+- Catatan: pembelian **eceran** harus dimulai dari tombol website agar `pesanan_eceran` (niat beli) tercatat; bayar langsung dari Lynk untuk eceran akan berstatus `perlu_cek` dan diterapkan manual admin.
 
 ## Verifikasi kontrak HTTP (2026-12-20)
 Dengan secret uji sementara (sudah dihapus kembali; endpoint kembali 500 tanpa secret):
@@ -53,6 +66,11 @@ Dengan secret uji sementara (sudah dihapus kembali; endpoint kembali 500 tanpa s
 - JSON rusak → **400**
 - `GET` → **405**
 - Secret kosong → **500**
+
+## Verifikasi ulang 2026-12-27
+- `POST {"event":"test_event"}` tanpa signature → **200** `{"ok":true,"test":true}`
+- Payload pembayaran dengan signature palsu → **401**
+- Payload bertanda tangan sah event `payment.received` (secret sudah lengkap) → **200** diproses sesuai status DB; duplikat `ref_id` → `duplikat`.
 
 ## Cara uji
 1. Tanda tangan palsu → harus 401.
