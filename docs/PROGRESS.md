@@ -81,3 +81,10 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [x] Menu profil: pola disclosure (`aria-controls`, Escape mengembalikan fokus, item 44px); bottom sheet nomor CAT/pembahasan punya focus trap + fokus kembali ke pemicu.
 - [x] Kartu Paket Lengkap di dashboard menampilkan fitur + tanggal aktif dari `pengaturan`; menu/filter admin disesuaikan target sentuh & semantik.
 - Verifikasi: lint/typecheck/build lolos; cek browser 390px & 1280px tanpa overflow horizontal; FAQ, menu profil, filter, dan label terkunci teruji; header anon/peserta/admin benar. Detail: `docs/fitur/ui-ux-audit.md`.
+
+## Guard 1 akun 1 login (2026-12-27)
+- [x] Migration `0009_sesi_tunggal.sql` diterapkan ke remote: tabel `sesi_aktif` (RLS, tanpa akses langsung), RPC `klaim_sesi_aktif`/`cek_sesi_aktif`, guard `SESI_BERGANTI` di RPC peserta (ujian, eceran, ubah nama).
+- [x] Login (password/daftar/Google/OTP/verifikasi password lama) mengklaim sesi; `signOut({scope:"others"})` best-effort; `keluar` memakai scope `local`.
+- [x] Proxy + `lib/auth.ts` menolak sesi lama, membersihkan cookie, redirect `/login?error=sesi-berganti`; CAT menghentikan antrean & redirect login.
+- [x] Uji SQL rollback (klaim awal, sesi baru, sesi lama ditolak, RPC `SESI_BERGANTI`) + lint/typecheck/build lolos; sesi peserta/admin lama tetap jalan setelah auto-klaim; pesan error login terverifikasi. Detail: `docs/fitur/guard-sesi-tunggal.md`.
+- [ ] Uji manual lintas perangkat nyata dengan dua login akun yang sama (butuh kredensial akun uji).

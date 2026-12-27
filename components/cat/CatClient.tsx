@@ -178,6 +178,10 @@ export function CatClient({
             router.replace("/dashboard");
             return;
           }
+          if (hasil.kode === "SESI_BERGANTI" || hasil.kode === "HARUS_LOGIN") {
+            router.replace("/login?error=sesi-berganti");
+            return;
+          }
           selesaiRef.current = false;
           setMengakhiri(false);
           setPesanGagalAkhir(hasil.pesan);
@@ -252,6 +256,11 @@ export function CatClient({
         void akhiriRef.current(true);
       },
       onGagalPermanen: (kode, pesan) => {
+        if (kode === "SESI_BERGANTI" || kode === "HARUS_LOGIN") {
+          selesaiRef.current = true;
+          router.replace("/login?error=sesi-berganti");
+          return;
+        }
         if (kode === "SUDAH_SELESAI") {
           selesaiRef.current = true;
           router.replace(`/hasil/${sesiId}`);
@@ -260,11 +269,6 @@ export function CatClient({
         if (kode === "SESI_TIDAK_ADA") {
           selesaiRef.current = true;
           router.replace("/dashboard");
-          return;
-        }
-        if (kode === "HARUS_LOGIN") {
-          selesaiRef.current = true;
-          router.replace("/login");
           return;
         }
         tampilToast(pesan, "danger");

@@ -9,6 +9,9 @@ const PROTECTED_PREFIXES = [
   "/hasil",
   "/pembahasan",
   "/riwayat",
+  "/paket-saya",
+  "/transaksi",
+  "/profil",
   "/menunggu-pembayaran",
   "/admin",
 ];
@@ -47,10 +50,40 @@ export async function updateSession(request: NextRequest) {
 
   // getUser() memvalidasi JWT ke Supabase (bukan sekadar membaca cookie).
   const {
-    data: { user },
+    data: { user: userAwal },
   } = await supabase.auth.getUser();
+  let user = userAwal;
 
   const { pathname, search } = request.nextUrl;
+
+  // Guard 1 akun 1 login: hanya session_id aktif terakhir yang boleh lewat.
+  if (user) {
+    const { data: sesiValid, error: errorSesi } = await supabase.rpc(
+      "cek_sesi_aktif",
+    );
+    if (errorSesi || sesiValid !== true) {
+      if (errorSesi) console.error("Gagal memeriksa sesi aktif");
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Tetap lanjut: cookie akan dibersihkan pada response di bawah.
+      }
+      user = null;
+
+      if (isProtected(pathname)) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/login";
+        url.search = "";
+        url.searchParams.set("error", "sesi-berganti");
+        url.searchParams.set("next", pathname + search);
+        const redirect = NextResponse.redirect(url);
+        for (const cookie of response.cookies.getAll()) {
+          redirect.cookies.set(cookie);
+        }
+        return redirect;
+      }
+    }
+  }
 
   if (!user && isProtected(pathname)) {
     const url = request.nextUrl.clone();

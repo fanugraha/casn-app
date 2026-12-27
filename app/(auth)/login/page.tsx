@@ -30,8 +30,11 @@ export default async function LoginPage({ searchParams }: Props) {
           role="alert"
           className="mb-4 rounded-lg border border-danger-100 bg-danger-50 p-3 text-sm text-danger-700"
         >
-          Tautan verifikasi tidak valid atau sudah kedaluwarsa. Coba masuk atau
-          daftar ulang.
+          {params.error === "sesi-berganti"
+            ? "Akun kamu baru saja masuk di perangkat lain. Demi keamanan, sesi ini sudah diakhiri. Silakan masuk lagi."
+            : params.error === "sesi-gagal"
+              ? "Login berhasil, tetapi sesi tidak dapat diamankan. Silakan masuk lagi."
+              : "Tautan verifikasi tidak valid atau sudah kedaluwarsa. Coba masuk atau daftar ulang."}
         </p>
       ) : null}
 

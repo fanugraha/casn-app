@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/next-path";
+import { klaimSesiTunggal } from "@/lib/sesi-tunggal";
 
 const OTP_TYPES: EmailOtpType[] = [
   "signup",
@@ -31,7 +32,17 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, origin));
+    if (!error) {
+      if (await klaimSesiTunggal(supabase)) {
+        return NextResponse.redirect(new URL(next, origin));
+      }
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Abaikan; login dianggap gagal.
+      }
+      return NextResponse.redirect(new URL("/login?error=sesi-gagal", origin));
+    }
     return keHalamanGagal(origin);
   }
 
@@ -40,7 +51,17 @@ export async function GET(request: NextRequest) {
       token_hash: tokenHash,
       type: tipe as EmailOtpType,
     });
-    if (!error) return NextResponse.redirect(new URL(next, origin));
+    if (!error) {
+      if (await klaimSesiTunggal(supabase)) {
+        return NextResponse.redirect(new URL(next, origin));
+      }
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Abaikan; login dianggap gagal.
+      }
+      return NextResponse.redirect(new URL("/login?error=sesi-gagal", origin));
+    }
     return keHalamanGagal(origin);
   }
 

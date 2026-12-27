@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { wajibLogin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { klaimSesiTunggal } from "@/lib/sesi-tunggal";
 import { namaSchema, ubahPasswordSchema } from "@/lib/validation/profil";
 
 export type HasilProfil =
@@ -62,6 +63,14 @@ export async function ubahPassword(input: unknown): Promise<HasilProfil> {
   });
   if (verifikasiError) {
     return { ok: false, pesan: "Password lama tidak sesuai." };
+  }
+
+  // Verifikasi password lama membuat sesi login baru; klaim ulang sebagai sesi aktif.
+  if (!(await klaimSesiTunggal(supabase))) {
+    return {
+      ok: false,
+      pesan: "Sesi login gagal diperbarui. Silakan masuk lagi lalu coba ubah password.",
+    };
   }
 
   const { error: updateError } = await supabase.auth.updateUser({
