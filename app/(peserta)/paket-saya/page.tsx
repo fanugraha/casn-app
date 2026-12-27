@@ -7,6 +7,7 @@ import { apakahPremium } from "@/lib/premium";
 import { formatTanggal } from "@/lib/format";
 import { Badge } from "@/components/ui-ext/Badge";
 import { Card } from "@/components/ui-ext/Card";
+import { DaftarFitur } from "@/components/ui-ext/DaftarFitur";
 
 export const instant = false;
 
@@ -71,19 +72,15 @@ export default async function PaketSayaPage() {
             </Link>
           </div>
 
-          <ul className="grid gap-2 text-sm text-neutral-700 sm:grid-cols-2">
-            {[
+          <DaftarFitur
+            className="sm:grid-cols-2"
+            items={[
               "Semua tryout premium (110 soal per tryout)",
               "Pembahasan lengkap setiap soal",
               "Skor otomatis & ambang batas",
               "Riwayat pengerjaan",
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <span className="mt-0.5 text-success-600">✓</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+            ]}
+          />
         </Card>
       ) : null}
 

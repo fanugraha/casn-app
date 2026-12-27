@@ -209,6 +209,7 @@ export function buatAntreanJawaban(opsi: OpsiAntreanJawaban): AntreanJawaban {
         if (
           hasil.kode === "SUDAH_SELESAI" ||
           hasil.kode === "SESI_TIDAK_ADA" ||
+          hasil.kode === "SESI_BERGANTI" ||
           hasil.kode === "HARUS_LOGIN"
         ) {
           menunggu.clear();

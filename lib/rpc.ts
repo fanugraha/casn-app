@@ -16,6 +16,7 @@ export type Supabase = SupabaseClient<Database>;
 
 const KODE_DIKENAL = [
   "HARUS_LOGIN",
+  "SESI_BERGANTI",
   "TRYOUT_TIDAK_ADA",
   "PERLU_PREMIUM",
   "SESI_TIDAK_ADA",
@@ -30,6 +31,8 @@ export type KodeErrorRpc = KodeErrorDb | "VALIDASI" | "JARINGAN" | "TIDAK_DIKENA
 
 const PESAN: Record<KodeErrorRpc, string> = {
   HARUS_LOGIN: "Sesi login kamu sudah berakhir. Silakan masuk lagi.",
+  SESI_BERGANTI:
+    "Akun ini baru saja masuk di perangkat lain. Sesi ini sudah berakhir; silakan masuk lagi.",
   TRYOUT_TIDAK_ADA: "Tryout tidak ditemukan atau sudah tidak tersedia.",
   PERLU_PREMIUM: "Tryout ini hanya untuk peserta Paket Lengkap atau pembeli 1 paket soal ini.",
   SESI_TIDAK_ADA: "Sesi tryout tidak ditemukan.",

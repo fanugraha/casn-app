@@ -9,6 +9,8 @@ export type HasilCatatNiatEceran =
 
 const PESAN_RPC: Record<string, string> = {
   HARUS_LOGIN: "Sesi login kamu sudah berakhir. Silakan masuk lagi.",
+  SESI_BERGANTI:
+    "Akun ini baru saja masuk di perangkat lain. Sesi ini sudah berakhir; silakan masuk lagi.",
   TRYOUT_TIDAK_ADA: "Tryout tidak ditemukan atau sudah tidak tersedia.",
   TRYOUT_GRATIS: "Tryout ini gratis. Kamu bisa langsung mengerjakannya.",
 };

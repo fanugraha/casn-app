@@ -240,17 +240,20 @@ export function TransaksiClient({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="Saring transaksi"
+        className="flex flex-wrap gap-2"
+      >
         {FILTER.map((item) => {
           const aktif = filter === item.nilai;
           return (
             <button
               key={item.nilai}
               type="button"
-              role="tab"
-              aria-selected={aktif}
+              aria-pressed={aktif}
               onClick={() => setFilter(item.nilai)}
-              className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+              className={`inline-flex h-10 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                 aktif
                   ? "border-brand-600 bg-brand-600 text-white"
                   : "border-neutral-200 bg-background text-neutral-500 hover:border-brand-200 hover:text-foreground"

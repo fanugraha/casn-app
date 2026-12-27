@@ -15,6 +15,7 @@ export function MenuProfilPeserta({
 }) {
   const [terbuka, setTerbuka] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const tombolRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!terbuka) return;
@@ -24,7 +25,10 @@ export function MenuProfilPeserta({
       }
     }
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setTerbuka(false);
+      if (event.key === "Escape") {
+        setTerbuka(false);
+        tombolRef.current?.focus();
+      }
     }
     document.addEventListener("mousedown", onClick);
     document.addEventListener("keydown", onKeyDown);
@@ -44,12 +48,13 @@ export function MenuProfilPeserta({
   return (
     <div className="relative" ref={ref}>
       <button
+        ref={tombolRef}
         type="button"
         onClick={() => setTerbuka((sebelumnya) => !sebelumnya)}
         aria-label={`Menu profil ${nama || email}`}
         aria-expanded={terbuka}
-        aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+        aria-controls="menu-profil-peserta"
+        className="flex min-h-10 items-center gap-2 rounded-full py-1 pl-1 pr-2 text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
       >
         <span
           aria-hidden
@@ -76,7 +81,7 @@ export function MenuProfilPeserta({
 
       {terbuka ? (
         <div
-          role="menu"
+          id="menu-profil-peserta"
           className="absolute right-0 z-50 mt-2 w-60 origin-top-right overflow-hidden rounded-2xl bg-white py-1.5 text-slate-800 shadow-xl ring-1 ring-black/5 motion-safe:animate-fade-slide-up"
         >
           <div className="border-b border-neutral-100 px-4 py-3">
@@ -107,9 +112,8 @@ export function MenuProfilPeserta({
               <Link
                 key={item.href}
                 href={item.href}
-                role="menuitem"
                 onClick={() => setTerbuka(false)}
-                className="flex items-center px-4 py-2 text-sm text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
+                className="flex min-h-11 items-center px-4 text-sm text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600"
               >
                 {item.label}
               </Link>
@@ -120,8 +124,7 @@ export function MenuProfilPeserta({
             <form action={keluar}>
               <button
                 type="submit"
-                role="menuitem"
-                className="flex w-full items-center px-4 py-2 text-sm font-medium text-danger-600 transition-colors hover:bg-danger-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-danger-600"
+                className="flex min-h-11 w-full items-center px-4 text-sm font-medium text-danger-600 transition-colors hover:bg-danger-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-danger-600"
               >
                 Keluar
               </button>

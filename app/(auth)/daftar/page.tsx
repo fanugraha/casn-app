@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DaftarForm } from "@/components/auth/DaftarForm";
+import { InfoLynk } from "@/components/auth/InfoLynk";
 import { safeNextPath } from "@/lib/next-path";
 
 // Route ini wajib menunggu sesi/query di server (auth gate) sebelum render.
@@ -23,9 +24,11 @@ export default async function DaftarPage({ searchParams }: Props) {
       <h1 className="font-display text-3xl font-bold text-white">
         Daftar Akun
       </h1>
-      <p className="mb-8 mt-1 text-brand-100">
+      <p className="mb-4 mt-1 text-brand-100">
         Mulailah mengerjakan tryoutmu!
       </p>
+
+      <InfoLynk />
 
       <DaftarForm next={next} />
 

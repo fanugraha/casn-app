@@ -322,7 +322,7 @@ export function MenungguPembayaran({
         <div>
           <Link
             href="/dashboard"
-            className="text-sm font-semibold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
             ← Kembali ke dashboard
           </Link>

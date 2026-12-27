@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/next-path";
+import { klaimSesiTunggal } from "@/lib/sesi-tunggal";
 import { daftarSchema, masukSchema } from "@/lib/validation/auth";
 
 export type AuthState = { error?: string; pesan?: string } | undefined;
@@ -61,6 +62,17 @@ export async function masuk(_prev: AuthState, formData: FormData): Promise<AuthS
   const { data: masukData, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: pesanError(error) };
 
+  if (!(await klaimSesiTunggal(supabase))) {
+    try {
+      await supabase.auth.signOut({ scope: "local" });
+    } catch {
+      // Abaikan; login dianggap gagal.
+    }
+    return {
+      error: "Login berhasil, tetapi sesi tidak dapat diamankan. Coba lagi.",
+    };
+  }
+
   const next = safeNextPath(formData.get("next"));
   if (next.startsWith("/admin")) {
     const { data: profil } = await supabase
@@ -97,7 +109,19 @@ export async function daftar(_prev: AuthState, formData: FormData): Promise<Auth
   });
   if (error) return { error: pesanError(error) };
 
-  if (data.session) redirect(next);
+  if (data.session) {
+    if (!(await klaimSesiTunggal(supabase))) {
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Abaikan; pendaftaran dianggap belum masuk.
+      }
+      return {
+        error: "Akun dibuat, tetapi sesi tidak dapat diamankan. Silakan masuk.",
+      };
+    }
+    redirect(next);
+  }
 
   return {
     pesan:
@@ -124,6 +148,6 @@ export async function masukGoogle(_prev: AuthState, formData: FormData): Promise
 
 export async function keluar() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   redirect("/login");
 }

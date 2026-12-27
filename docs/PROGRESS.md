@@ -71,3 +71,36 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 ## Perbaikan navigasi & kartu dashboard (2026-12-21)
 - [x] Dashboard: Paket Lengkap + daftar tryout menjadi grid kartu responsif (1/2/3 kolom), tombol aksi di bawah kartu.
 - [x] CAT: panel nomor soal sticky dengan scroll internal, tab kategori (Semua/TWK/TIU/TKP), dan input lompat nomor; bottom sheet mobile ikut diperbarui.
+
+## Kurasi UI/UX lanjutan (2026-12-27)
+- [x] Header publik sadar-sesi: pengguna login melihat `Dashboard`/`Panel Admin`, bukan `Masuk`/`Daftar` (streaming Suspense; fallback tetap).
+- [x] Landing: FAQ satu baris penuh bisa diketuk (56px), daftar fitur harga bercentang, badge Paket Lengkap memakai token gold, bar komposisi soal selaras, pratinjau CAT punya label aksesibel.
+- [x] Login/daftar mobile: hero diringkas sehingga form langsung terlihat; target sentuh nav/footer/filter dinaikkan ke 40–44px.
+- [x] Riwayat: akses pembahasan dicek nyata per sesi → label `Pembahasan terkunci` + ikon gembok; progress bar skor per kategori; filter memakai `aria-pressed`.
+- [x] Hasil: progress bar skor vs ambang batas; heading peserta diseragamkan.
+- [x] Menu profil: pola disclosure (`aria-controls`, Escape mengembalikan fokus, item 44px); bottom sheet nomor CAT/pembahasan punya focus trap + fokus kembali ke pemicu.
+- [x] Kartu Paket Lengkap di dashboard menampilkan fitur + tanggal aktif dari `pengaturan`; menu/filter admin disesuaikan target sentuh & semantik.
+- Verifikasi: lint/typecheck/build lolos; cek browser 390px & 1280px tanpa overflow horizontal; FAQ, menu profil, filter, dan label terkunci teruji; header anon/peserta/admin benar. Detail: `docs/fitur/ui-ux-audit.md`.
+
+## QA & Pentest (2026-12-27)
+- [x] Quality gate: lint, typecheck, build lolos; `npm audit` 0 temuan; secret tidak ada di repo (hanya `.env.example`).
+- [x] RLS/otorisasi SQL rollback: anon 0 akses tabel sensitif; peserta hanya data sendiri & tidak bisa ubah premium/pengaturan; RPC lintas user/premium/admin ditolak; admin sesuai peran; `sesi_aktif` tidak bisa diakses langsung.
+- [x] Header keamanan lengkap; `X-Powered-By` dihapus (`poweredByHeader: false`); redirect anon, callback invalid, sanitasi `next`, 404 global terverifikasi.
+- [x] Webhook Lynk: 405/400/401/test_event 200; simulasi bertanda tangan sah Paket Lengkap `menunggu_daftar`, duplikat, eceran tanpa niat `perlu_cek`; data uji dihapus.
+- [x] QA browser 390/1280: 10 rute peserta + 8 rute admin lolos tanpa overflow/console error; `/admin` ditolak untuk peserta; 0 link rusak.
+- [x] Laporan: `docs/fitur/qa-pentest-2026-12-27.md`. **Rekomendasi owner:** aktifkan leaked password protection di Supabase Auth; uji guard lintas perangkat & transaksi Lynk uang nyata.
+- [x] Uji alur penuh E2E 2026-12-27: tryout gratis (jawab, ragu, navigasi, offline→online, refresh, selesai, hasil, riwayat, pembahasan terkunci) → Paket Lengkap via webhook simulasi 69.000 (premium aktif, Paket 2 + pembahasan, filter TIU, bottom sheet) → non-premium kembali → eceran Paket 3 via webhook simulasi 5.000 (modal, niat, halaman menunggu redirect, badge 1 Paket Soal, paket-saya, transaksi/detail, tryout + pembahasan; Paket 2 tetap terkunci) → admin import 110 CSV (110 valid, 110 tersimpan, 550 opsi) lalu cleanup 110 soal; semua data uji dihapus & state akun dikembalikan baseline. Detail di `docs/fitur/qa-pentest-2026-12-27.md` §9.
+- [ ] Uji manual lintas perangkat nyata guard 1 sesi (butuh kredensial akun uji).
+
+## Panduan pasca-pembayaran Lynk (2026-12-27)
+- [x] Halaman publik `/sudah-bayar`: langkah cek email pembayaran → masuk/daftar dengan email sama → buka dashboard; penjelasan Lynk tidak membuat password website + tombol Masuk/Daftar.
+- [x] Banner `InfoLynk` di `/login` & `/daftar`; tautan di footer (`Bantuan Pembayaran`) dan catatan harga landing.
+- [x] Catatan khusus eceran: bayar 1 Paket Soal harus mulai dari dashboard; jika sudah langsung dari Lynk, hubungi Kontak dengan email + Ref ID.
+- [ ] Owner mengatur URL redirect setelah pembayaran di produk Lynk ke `https://<domain-produksi>/sudah-bayar` (atau menaruh tautannya di deskripsi produk). Detail: `docs/fitur/sudah-bayar.md`.
+
+## Guard 1 akun 1 login (2026-12-27)
+- [x] Migration `0009_sesi_tunggal.sql` diterapkan ke remote: tabel `sesi_aktif` (RLS, tanpa akses langsung), RPC `klaim_sesi_aktif`/`cek_sesi_aktif`, guard `SESI_BERGANTI` di RPC peserta (ujian, eceran, ubah nama).
+- [x] Login (password/daftar/Google/OTP/verifikasi password lama) mengklaim sesi; `signOut({scope:"others"})` best-effort; `keluar` memakai scope `local`.
+- [x] Proxy + `lib/auth.ts` menolak sesi lama, membersihkan cookie, redirect `/login?error=sesi-berganti`; CAT menghentikan antrean & redirect login.
+- [x] Uji SQL rollback (klaim awal, sesi baru, sesi lama ditolak, RPC `SESI_BERGANTI`) + lint/typecheck/build lolos; sesi peserta/admin lama tetap jalan setelah auto-klaim; pesan error login terverifikasi. Detail: `docs/fitur/guard-sesi-tunggal.md`.
+- [ ] Uji manual lintas perangkat nyata dengan dua login akun yang sama (butuh kredensial akun uji).

@@ -215,7 +215,7 @@ export default async function AdminPage() {
           </h2>
           <Link
             href="/admin/transaksi"
-            className="text-sm font-medium text-brand-600 hover:text-brand-700"
+            className="inline-flex min-h-10 items-center text-sm font-medium text-brand-600 hover:text-brand-700"
           >
             Lihat semua
           </Link>

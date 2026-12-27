@@ -23,14 +23,14 @@ export default async function AdminLayout({
             <div className="flex min-w-0 items-center gap-4">
               <Link
                 href="/admin"
-                className="shrink-0 font-display text-lg font-extrabold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 rounded-md"
+                className="inline-flex min-h-10 shrink-0 items-center rounded-md font-display text-lg font-extrabold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60"
               >
                 <span className="text-white">Panel</span>
                 <span className="text-amber-300"> Admin</span>
               </Link>
               <Link
                 href="/dashboard"
-                className="truncate text-sm text-white/70 transition-colors hover:text-white"
+                className="inline-flex min-h-10 items-center truncate rounded-md text-sm text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
               >
                 Dashboard peserta
               </Link>
@@ -43,7 +43,7 @@ export default async function AdminLayout({
                 <Button
                   type="submit"
                   variant="glass"
-                  size="sm"
+                  size="md"
                   className="rounded-lg"
                 >
                   Keluar

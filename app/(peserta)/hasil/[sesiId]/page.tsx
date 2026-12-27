@@ -145,7 +145,7 @@ async function IsiHasil({
     <div className="flex flex-col gap-5">
       <div>
         <p className="text-sm font-medium text-brand-700">Hasil Tryout</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+        <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-800 sm:text-3xl">
           {tryoutRes.data?.judul ?? "Tryout"}
         </h1>
       </div>
@@ -163,6 +163,10 @@ async function IsiHasil({
       <div className="grid gap-3 sm:grid-cols-3">
         {kategori.map((k) => {
           const memenuhi = k.skor >= k.ambang;
+          const persen =
+            k.ambang > 0
+              ? Math.min(100, Math.round((k.skor / k.ambang) * 100))
+              : 0;
           return (
             <Card key={k.label} className="flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
@@ -172,6 +176,17 @@ async function IsiHasil({
                 </Badge>
               </div>
               <p className="text-2xl font-semibold tabular-nums text-foreground">{k.skor}</p>
+              <div
+                aria-hidden
+                className="h-2 overflow-hidden rounded-full bg-neutral-100"
+              >
+                <div
+                  className={`h-full rounded-full ${
+                    memenuhi ? "bg-success-600" : "bg-danger-600"
+                  }`}
+                  style={{ width: `${persen}%` }}
+                />
+              </div>
               <p className="text-xs text-neutral-500">Ambang batas {k.ambang}</p>
             </Card>
           );

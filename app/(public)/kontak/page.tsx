@@ -13,10 +13,10 @@ export default function KontakPage() {
     <div className="w-full max-w-4xl">
       <div className="flex flex-col gap-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-brand-700 sm:text-3xl">
             Kontak
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-neutral-500">
+          <p className="mt-1 max-w-2xl text-sm text-neutral-600">
             Ada pertanyaan tentang tryout, pembayaran, atau refund? Kirim pesan
             lewat formulir di bawah.
           </p>

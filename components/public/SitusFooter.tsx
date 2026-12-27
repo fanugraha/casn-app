@@ -12,12 +12,12 @@ function KolomFooter({
       <p className="text-xs font-semibold uppercase tracking-wider text-amber-300/90">
         {judul}
       </p>
-      <ul className="mt-4 space-y-2.5 text-sm">
+      <ul className="mt-2 space-y-0.5 text-sm">
         {links.map((link) => (
           <li key={link.href}>
             <Link
               href={link.href}
-              className="rounded-md text-white/65 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              className="inline-flex min-h-10 items-center rounded-md text-white/65 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               {link.label}
             </Link>
@@ -69,6 +69,7 @@ export function SitusFooter() {
             { href: "/login", label: "Masuk" },
             { href: "/daftar", label: "Daftar Akun" },
             { href: "/dashboard", label: "Dashboard" },
+            { href: "/sudah-bayar", label: "Bantuan Pembayaran" },
           ]}
         />
       </div>

@@ -22,7 +22,7 @@ export default async function PesertaLayout({
           <div className="flex items-center justify-between gap-3">
             <Link
               href="/dashboard"
-              className="shrink-0 font-display text-lg font-extrabold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60 rounded-md"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-md font-display text-lg font-extrabold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/60"
             >
               <span className="text-white">Tryout</span>
               <span className="text-amber-300"> SKD CPNS</span>

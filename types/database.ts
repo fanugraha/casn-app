@@ -247,6 +247,33 @@ export type Database = {
         }
         Relationships: []
       }
+      sesi_aktif: {
+        Row: {
+          session_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          session_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          session_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sesi_aktif_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sesi_tryout: {
         Row: {
           batas_waktu: string
@@ -515,8 +542,10 @@ export type Database = {
         }[]
       }
       catat_niat_eceran: { Args: { p_tryout_id: string }; Returns: string }
+      cek_sesi_aktif: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_premium: { Args: { p_uid: string }; Returns: boolean }
+      klaim_sesi_aktif: { Args: Record<PropertyKey, never>; Returns: undefined }
       lihat_pembahasan: {
         Args: { p_sesi_id: string }
         Returns: {

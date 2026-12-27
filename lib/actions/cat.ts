@@ -16,7 +16,12 @@ export async function mulaiTryout(
 
   const supabase = await createClient();
   const hasil = await rpcMulaiTryout(supabase, parsed.data);
-  if (!hasil.ok) return { error: hasil.pesan };
+  if (!hasil.ok) {
+    if (hasil.kode === "SESI_BERGANTI" || hasil.kode === "HARUS_LOGIN") {
+      redirect("/login?error=sesi-berganti");
+    }
+    return { error: hasil.pesan };
+  }
 
   redirect(`/tryout/${hasil.data}`);
 }

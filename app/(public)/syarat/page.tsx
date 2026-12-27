@@ -64,7 +64,7 @@ export default function SyaratPage() {
     <div className="w-full max-w-3xl">
       <article className="flex flex-col gap-5">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-brand-700 sm:text-3xl">
             Syarat & Ketentuan
           </h1>
           <p className="mt-1 text-xs text-neutral-500">
@@ -75,13 +75,13 @@ export default function SyaratPage() {
         <Card className="flex flex-col gap-5">
           {BAGIAN.map((bagian) => (
             <section key={bagian.judul} className="flex flex-col gap-2">
-              <h2 className="text-base font-semibold text-foreground">
+              <h2 className="font-display text-base font-bold text-slate-800">
                 {bagian.judul}
               </h2>
               {bagian.isi.map((paragraf) => (
                 <p
                   key={paragraf}
-                  className="text-sm leading-relaxed text-neutral-500"
+                  className="text-sm leading-relaxed text-neutral-600"
                 >
                   {paragraf}
                 </p>

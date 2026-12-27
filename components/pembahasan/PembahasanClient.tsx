@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   LABEL_KATEGORI,
   type KategoriSoal,
@@ -14,6 +14,9 @@ import { urlGambarHttpAman } from "@/lib/gambar-soal";
 
 type Filter = "semua" | KategoriSoal;
 type StatusSoal = "benar" | "salah" | "kosong";
+
+const FOKUSABEL =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const FILTER: { nilai: Filter; label: string }[] = [
   { nilai: "semua", label: "Semua" },
@@ -54,6 +57,8 @@ export function PembahasanClient({
   const [filter, setFilter] = useState<Filter>("semua");
   const [idAktif, setIdAktif] = useState<string>(daftar[0]?.soalId ?? "");
   const [gridTerbuka, setGridTerbuka] = useState(false);
+  const panelGridRef = useRef<HTMLDivElement>(null);
+  const tombolDaftarRef = useRef<HTMLButtonElement>(null);
 
   const tersaring = useMemo(() => {
     if (filter === "semua") return daftar;
@@ -89,10 +94,7 @@ export function PembahasanClient({
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (gridTerbuka) {
-        if (event.key === "Escape") setGridTerbuka(false);
-        return;
-      }
+      if (gridTerbuka) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -113,6 +115,45 @@ export function PembahasanClient({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
+
+  useEffect(() => {
+    if (!gridTerbuka) return;
+    const tombolDaftar = tombolDaftarRef.current;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setGridTerbuka(false);
+        return;
+      }
+      if (event.key !== "Tab" || !panelGridRef.current) return;
+      const daftarFokus = Array.from(
+        panelGridRef.current.querySelectorAll<HTMLElement>(FOKUSABEL),
+      );
+      if (daftarFokus.length === 0) {
+        event.preventDefault();
+        panelGridRef.current.focus();
+        return;
+      }
+      const pertama = daftarFokus[0];
+      const terakhir = daftarFokus[daftarFokus.length - 1];
+      const aktifEl = document.activeElement;
+      if (
+        event.shiftKey &&
+        (aktifEl === pertama || aktifEl === panelGridRef.current)
+      ) {
+        event.preventDefault();
+        terakhir.focus();
+      } else if (!event.shiftKey && aktifEl === terakhir) {
+        event.preventDefault();
+        pertama.focus();
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      tombolDaftar?.focus();
+    };
+  }, [gridTerbuka]);
 
   if (!aktif) {
     return (
@@ -204,9 +245,12 @@ export function PembahasanClient({
                 </span>
               </div>
               <button
+                ref={tombolDaftarRef}
                 type="button"
                 onClick={() => setGridTerbuka(true)}
-                className="h-10 rounded-control border border-neutral-200 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                aria-haspopup="dialog"
+                aria-controls="panel-daftar-nomor-pembahasan"
+                className="h-11 rounded-control border border-neutral-200 bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               >
                 Daftar nomor
               </button>
@@ -226,7 +270,7 @@ export function PembahasanClient({
                   type="button"
                   aria-pressed={dipilih}
                   onClick={() => gantiFilter(item.nilai)}
-                  className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
+                  className={`inline-flex h-10 items-center rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                     dipilih
                       ? "border-brand-600 bg-brand-600 text-white"
                       : "border-neutral-200 bg-background text-neutral-500 hover:border-brand-200 hover:text-foreground"
@@ -462,7 +506,12 @@ export function PembahasanClient({
             onClick={() => setGridTerbuka(false)}
             className="absolute inset-0 bg-foreground/40"
           />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-y-auto rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl motion-safe:animate-fade-slide-up">
+          <div
+            ref={panelGridRef}
+            id="panel-daftar-nomor-pembahasan"
+            tabIndex={-1}
+            className="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col overflow-y-auto rounded-t-card border-t border-neutral-100 bg-background p-4 shadow-xl outline-none motion-safe:animate-fade-slide-up"
+          >
             <div className="mb-3 flex shrink-0 items-center justify-between">
               <h2 className="text-base font-semibold text-foreground">Daftar Soal</h2>
               <Button
