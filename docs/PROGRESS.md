@@ -63,6 +63,10 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [x] Susun tryout; transaksi (Realtime, terapkan manual `perlu_cek`); user; pengaturan — **terintegrasi 2026-12-20:** pengaturan (4 kunci + konflik), tryout + penyusun (RPC atomik `admin_simpan_susunan_tryout`, migration `0006`), transaksi (data nyata + Realtime + fallback 15 detik + terapkan manual via RPC `terapkan_transaksi_manual`), user (profiles + jumlah sesi), dashboard admin (statistik + transaksi terbaru). Teruji: transaksi uji tampil realtime, terapkan manual mengubah status DB, data uji dibersihkan.
 - **Lolos jika:** tryout 110 soal dari 1 CSV; dua admin edit soal sama → yang kedua diminta muat ulang. — kedua skenario sudah diuji terpisah (import & konflik `updated_at`); **uji alur penuh 110 soal dari 1 CSV belum dilakukan**.
 
+## Rilis
+- [x] Merge ke `main` (2026-12-27): `fase-3-verifikasi-webhook` + `qa-pentest-2026-12-27` (UI polish, guard sesi, `/sudah-bayar`, laporan QA) sudah digabung; build `main` lolos.
+- [ ] Publikasi produksi & tag `v1.0.0` — ikuti `docs/RILIS.md` (env Vercel, Auth/Supabase, redirect Lynk, transaksi uang nyata, form kontak, harga landing).
+
 ## Fase 6 — Landing & Rilis
 - [ ] Landing, Syarat & Ketentuan, Refund, Kontak, SEO dasar — **UI selesai 2026-12-20** (landing, legal, form kontak, metadata); **belum:** form kontak nyata, finalisasi teks legal owner, sitemap/SEO lanjutan.
 - [ ] Audit akhir: `npm audit`, cek RLS dengan akun peserta (coba `select` soal → harus gagal), cek header keamanan — **sebagian 2026-12-21:** `npm audit` 0 temuan; header keamanan lengkap (CSP, X-Frame-Options, HSTS, Referrer-Policy, X-Content-Type-Options, Permissions-Policy) terverifikasi di build produksi lokal; anon tanpa login: `select` soal/opsi_soal/sesi_tryout/jawaban/transaksi/profiles/akses_eceran → `[]`, `POST soal` → 401 RLS, RPC `lihat_pembahasan` → 401. **Tinggal:** uji dengan akun peserta yang login (bukan hanya anon).
