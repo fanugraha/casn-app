@@ -462,7 +462,13 @@ export default function Home() {
             </div>
             <p className="mt-4 text-center text-xs text-neutral-500">
               Pembayaran aman diproses melalui Lynk.id. Gunakan email yang sama
-              dengan akun agar premium aktif otomatis.
+              dengan akun agar premium aktif otomatis.{" "}
+              <Link
+                href="/sudah-bayar"
+                className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+              >
+                Sudah bayar di Lynk? Lihat panduan
+              </Link>
             </p>
           </div>
         </section>

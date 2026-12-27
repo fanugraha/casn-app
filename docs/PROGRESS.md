@@ -82,6 +82,12 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [x] Kartu Paket Lengkap di dashboard menampilkan fitur + tanggal aktif dari `pengaturan`; menu/filter admin disesuaikan target sentuh & semantik.
 - Verifikasi: lint/typecheck/build lolos; cek browser 390px & 1280px tanpa overflow horizontal; FAQ, menu profil, filter, dan label terkunci teruji; header anon/peserta/admin benar. Detail: `docs/fitur/ui-ux-audit.md`.
 
+## Panduan pasca-pembayaran Lynk (2026-12-27)
+- [x] Halaman publik `/sudah-bayar`: langkah cek email pembayaran → masuk/daftar dengan email sama → buka dashboard; penjelasan Lynk tidak membuat password website + tombol Masuk/Daftar.
+- [x] Banner `InfoLynk` di `/login` & `/daftar`; tautan di footer (`Bantuan Pembayaran`) dan catatan harga landing.
+- [x] Catatan khusus eceran: bayar 1 Paket Soal harus mulai dari dashboard; jika sudah langsung dari Lynk, hubungi Kontak dengan email + Ref ID.
+- [ ] Owner mengatur URL redirect setelah pembayaran di produk Lynk ke `https://<domain-produksi>/sudah-bayar` (atau menaruh tautannya di deskripsi produk). Detail: `docs/fitur/sudah-bayar.md`.
+
 ## Guard 1 akun 1 login (2026-12-27)
 - [x] Migration `0009_sesi_tunggal.sql` diterapkan ke remote: tabel `sesi_aktif` (RLS, tanpa akses langsung), RPC `klaim_sesi_aktif`/`cek_sesi_aktif`, guard `SESI_BERGANTI` di RPC peserta (ujian, eceran, ubah nama).
 - [x] Login (password/daftar/Google/OTP/verifikasi password lama) mengklaim sesi; `signOut({scope:"others"})` best-effort; `keluar` memakai scope `local`.

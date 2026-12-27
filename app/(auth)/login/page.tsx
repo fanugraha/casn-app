@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MasukForm } from "@/components/auth/MasukForm";
+import { InfoLynk } from "@/components/auth/InfoLynk";
 import { safeNextPath } from "@/lib/next-path";
 
 // Route ini wajib menunggu sesi/query di server (auth gate) sebelum render.
@@ -23,7 +24,9 @@ export default async function LoginPage({ searchParams }: Props) {
       <h1 className="font-display text-3xl font-bold text-white">
         Selamat Datang Kembali!
       </h1>
-      <p className="mb-8 mt-1 text-brand-100">Mulailah mengerjakan tryoutmu!</p>
+      <p className="mb-4 mt-1 text-brand-100">Mulailah mengerjakan tryoutmu!</p>
+
+      <InfoLynk />
 
       {params.error ? (
         <p
