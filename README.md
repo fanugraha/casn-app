@@ -32,6 +32,12 @@ NEXT_PUBLIC_LYNK_CHECKOUT_URL=
 NEXT_PUBLIC_LYNK_CHECKOUT_URL_SATUAN=   # opsional sementara: link Lynk Paket Eceran Rp5.000
 ```
 
+Server-only (wajib untuk klaim Email + Ref ID di `/aktivasi`; **jangan** pakai awalan `NEXT_PUBLIC_`):
+
+```
+SUPABASE_SERVICE_ROLE_KEY=
+```
+
 Secret Supabase Edge Function (hanya di Supabase, jangan di file/commit):
 
 ```bash

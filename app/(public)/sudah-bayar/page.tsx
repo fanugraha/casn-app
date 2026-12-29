@@ -15,8 +15,8 @@ const LANGKAH = [
     isi: "Akses dicocokkan dari email pembayaran di Lynk.id. Pastikan kamu ingat email tersebut; harus sama persis dengan email akun website.",
   },
   {
-    judul: "Aktifkan dengan email pembayaran",
-    isi: "Buka halaman Aktivasi Pembelian Lynk, masukkan email yang kamu pakai saat membayar, lalu klik tautan aktivasi yang dikirim ke email itu. Tidak perlu password.",
+    judul: "Aktifkan dengan Google atau Email + Ref ID",
+    isi: "Buka halaman Aktivasi Pembelian Lynk. Paling cepat klik Lanjut dengan Google memakai email yang sama saat membayar. Kalau memakai email non-Google, masukkan email + Ref ID dari struk/email Lynk.id. Tidak perlu password.",
   },
   {
     judul: "Atau masuk dengan akun yang sudah ada",

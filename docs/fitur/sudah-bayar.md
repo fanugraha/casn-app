@@ -6,16 +6,16 @@ Mengurangi kebingungan pembeli yang datang dari Lynk.id: menjelaskan bahwa Lynk 
 ## Isi & alur
 - Route publik `/sudah-bayar`.
 - Header ringkas: "Sudah bayar di Lynk.id? Ini langkah berikutnya".
-- 3 langkah: cek email pembayaran, masuk/daftar dengan email sama (termasuk Google), buka dashboard.
-- Kotak peringatan: email harus sama; kalau berbeda hubungi `Kontak` dengan email akun + Ref ID.
-- Catatan khusus **1 Paket Soal**: harus mulai dari dashboard agar tryout pilihan tercatat; jika sudah terlanjur bayar langsung di Lynk, admin mencocokkan manual via `Kontak` + Ref ID.
-- Tombol: `Masuk ke akun` → `/login?next=/dashboard`; `Daftar dengan email yang sama` → `/daftar?next=/dashboard`; tautan `Buka dashboard`.
+- 3 langkah: cek email pembayaran; aktifkan dengan Google atau Email + Ref ID di `/aktivasi`; buka dashboard.
+- Kotak peringatan: email harus sama; Ref ID rahasia; kalau berbeda hubungi `Kontak` dengan email akun + Ref ID.
+- Catatan khusus **1 Paket Soal**: setelah aktivasi langsung bisa pilih 1 tryout di `/aktivasi`; alternatif memilih dari dashboard sebelum membayar.
+- Tombol: `Aktivasi tanpa password` → `/aktivasi`; `Masuk dengan password` → `/login?next=/dashboard`; tautan daftar dengan email sama.
 
 ## Titik masuk
-- Banner `InfoLynk` di halaman `/login` dan `/daftar`: "Baru bayar di Lynk.id? Masuk atau daftar dengan email yang sama... Baca panduan".
-- Catatan di bagian harga landing: tautan `Sudah bayar di Lynk? Lihat panduan`.
-- Footer bagian Akun: `Bantuan Pembayaran` → `/sudah-bayar`.
-- **Owner perlu mengatur URL redirect setelah pembayaran di produk Lynk.id ke `https://<domain-produksi>/sudah-bayar`** (atau mencantumkan tautan ini di deskripsi produk).
+- Banner `InfoLynk` di `/login` dan `/daftar` → `/aktivasi`.
+- Catatan di bagian harga landing → `/aktivasi`.
+- Footer bagian Akun: `Aktivasi Pembelian Lynk` → `/aktivasi`; `Bantuan Pembayaran` → `/sudah-bayar`.
+- **Owner perlu mengatur URL redirect setelah pembayaran di produk Lynk.id ke `https://<domain-produksi>/aktivasi`.**
 
 ## File
 - `app/(public)/sudah-bayar/page.tsx` — halaman statis (tidak menyentuh DB/auth).

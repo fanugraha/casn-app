@@ -4,10 +4,13 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { emailSchema } from "@/lib/validation/auth";
 import { uuidSchema } from "@/lib/validation/cat";
 
-export type AktivasiState = { ok?: boolean; pesan?: string } | undefined;
+export type AktivasiState =
+  | { ok?: boolean; pesan?: string; url?: string }
+  | undefined;
 
 async function originRequest(): Promise<string> {
   const h = await headers();
@@ -17,52 +20,97 @@ async function originRequest(): Promise<string> {
   return `${proto}://${host}`;
 }
 
-function pesanErrorOtp(error: { message?: string; code?: string; status?: number }) {
-  const pesan = (error.message ?? "").toLowerCase();
-  const kode = error.code ?? "";
-  if (
-    kode === "over_email_send_rate_limit" ||
-    kode === "over_request_rate_limit" ||
-    error.status === 429 ||
-    pesan.includes("rate limit") ||
-    pesan.includes("too many")
-  ) {
-    return "Terlalu banyak permintaan email. Coba lagi beberapa menit lagi.";
-  }
-  if (pesan.includes("email address") && pesan.includes("invalid")) {
-    return "Email tidak valid. Gunakan alamat email aktif.";
-  }
-  return "Gagal mengirim tautan aktivasi. Coba lagi sebentar lagi.";
-}
-
-export async function kirimTautanAktivasi(
+export async function klaimDenganRef(
   _prev: AktivasiState,
   formData: FormData,
 ): Promise<AktivasiState> {
-  const parsed = emailSchema.safeParse(formData.get("email"));
-  if (!parsed.success) {
-    return { ok: false, pesan: parsed.error.issues[0]?.message ?? "Email tidak valid." };
+  const parsedEmail = emailSchema.safeParse(formData.get("email"));
+  if (!parsedEmail.success) {
+    return {
+      ok: false,
+      pesan: parsedEmail.error.issues[0]?.message ?? "Email tidak valid.",
+    };
   }
 
-  const origin = await originRequest();
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: parsed.data,
-    options: {
-      shouldCreateUser: true,
-      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/aktivasi")}`,
-    },
-  });
-
-  if (error) {
-    return { ok: false, pesan: pesanErrorOtp(error) };
+  const refId = String(formData.get("refId") ?? "").trim();
+  if (refId.length < 4 || refId.length > 200) {
+    return { ok: false, pesan: "Ref ID / nomor transaksi Lynk tidak valid." };
   }
 
-  return {
-    ok: true,
-    pesan:
-      "Tautan aktivasi sudah dikirim jika email valid. Cek Inbox dan folder Spam, lalu klik tautannya untuk masuk otomatis.",
-  };
+  let transaksi: {
+    email: string | null;
+    status: string;
+    jenis: string;
+  } | null = null;
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("transaksi")
+      .select("email, status, jenis")
+      .eq("ref_id", refId)
+      .maybeSingle();
+    if (error) {
+      console.error("Gagal memeriksa transaksi klaim Lynk");
+      return { ok: false, pesan: "Gagal memeriksa pembayaran. Coba lagi sebentar lagi." };
+    }
+    transaksi = data;
+  } catch {
+    console.error("Klien admin Supabase belum siap");
+    return { ok: false, pesan: "Layanan aktivasi belum siap. Hubungi admin dulu, ya." };
+  }
+
+  const email = parsedEmail.data;
+  const emailTransaksi = transaksi?.email?.trim().toLowerCase() ?? "";
+  if (!transaksi || emailTransaksi !== email) {
+    return {
+      ok: false,
+      pesan: "Email atau Ref ID tidak cocok dengan transaksi pembayaran.",
+    };
+  }
+
+  if (transaksi.status === "perlu_cek" || transaksi.jenis === "tidak_diketahui") {
+    return {
+      ok: false,
+      pesan:
+        "Pembayaran ini masih perlu dicek admin. Hubungi halaman Kontak dengan menyertakan Ref ID.",
+    };
+  }
+  if (transaksi.status !== "pending_user" && transaksi.status !== "diterapkan") {
+    return {
+      ok: false,
+      pesan:
+        "Status pembayaran belum bisa diaktivasi otomatis. Hubungi halaman Kontak dengan menyertakan Ref ID.",
+    };
+  }
+
+  let verifikasiUrl = "";
+  try {
+    const admin = createAdminClient();
+    const origin = await originRequest();
+    const { data, error } = await admin.auth.admin.generateLink({
+      type: "magiclink",
+      email,
+      options: {
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/aktivasi")}`,
+      },
+    });
+    const tokenHash = data?.properties?.hashed_token;
+    const tipe = data?.properties?.verification_type;
+    if (error || !tokenHash || !tipe) {
+      console.error("Gagal membuat tautan sesi aktivasi");
+      return { ok: false, pesan: "Gagal membuat sesi aktivasi. Coba lagi sebentar lagi." };
+    }
+    const callback = new URL("/auth/callback", origin);
+    callback.searchParams.set("token_hash", tokenHash);
+    callback.searchParams.set("type", tipe);
+    callback.searchParams.set("next", "/aktivasi");
+    verifikasiUrl = callback.toString();
+  } catch {
+    console.error("Gagal membuat tautan sesi aktivasi");
+    return { ok: false, pesan: "Gagal membuat sesi aktivasi. Coba lagi sebentar lagi." };
+  }
+
+  return { ok: true, url: verifikasiUrl };
 }
 
 const PESAN_KLAIM: Record<string, string> = {

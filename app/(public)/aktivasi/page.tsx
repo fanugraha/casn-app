@@ -17,7 +17,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "Aktivasi Pembelian Lynk",
   description:
-    "Aktivasi pembelian Tryout SKD CPNS dari Lynk.id tanpa password: masukkan email pembayaran, klik tautan aktivasi, akses langsung aktif.",
+    "Aktivasi pembelian Tryout SKD CPNS dari Lynk.id tanpa password: klik Lanjut dengan Google atau masukkan email + Ref ID pembayaran, akses langsung aktif.",
 };
 
 export default async function AktivasiPage() {
@@ -47,8 +47,9 @@ function PanelAktivasi() {
             Aktivasi pembelian Lynk.id
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-brand-100">
-            Tidak perlu password. Masukkan email yang kamu pakai saat membayar
-            di Lynk.id, lalu kami kirim tautan masuk sekali pakai ke email itu.
+            Tidak perlu password. Klik <strong>Lanjut dengan Google</strong>{" "}
+            memakai email yang sama saat membayar, atau masukkan email +{" "}
+            <strong>Ref ID</strong> dari struk Lynk.id untuk langsung masuk.
           </p>
         </div>
       </header>
@@ -56,9 +57,9 @@ function PanelAktivasi() {
       <Card className="flex flex-col gap-5 p-6 sm:p-8">
         <div className="grid gap-3 text-xs text-neutral-600 sm:grid-cols-3">
           {[
-            "Masukkan email pembayaran Lynk.id",
-            "Buka tautan aktivasi di email kamu",
-            "Akses aktif otomatis — Paket Lengkap langsung terbuka, atau pilih 1 tryout untuk paket eceran",
+            "Bayar di Lynk.id memakai email yang kamu punya",
+            "Buka halaman ini: klik Lanjut dengan Google, atau isi email + Ref ID dari struk Lynk.id",
+            "Langsung masuk tanpa password — Paket Lengkap terbuka semua, atau pilih 1 tryout untuk paket eceran",
           ].map((teks, indeks) => (
             <div
               key={teks}
@@ -95,12 +96,12 @@ function PanelAktivasi() {
 
       <Card className="flex flex-col gap-2 border-warning-200 bg-warning-50">
         <p className="text-sm font-semibold text-warning-700">
-          Email harus sama dengan email pembayaran
+          Email harus sama dengan email pembayaran; Ref ID bersifat rahasia
         </p>
         <p className="text-xs leading-relaxed text-warning-700">
-          Lynk.id tidak membuatkan password untuk website ini. Tautan aktivasi
-          hanya dikirim ke email yang kamu masukkan; pembelian akan dicocokkan
-          dengan email tersebut. Kalau email berbeda atau butuh bantuan, hubungi{" "}
+          Lynk.id tidak membuatkan password untuk website ini. Akses hanya
+          dicocokkan ke email yang dipakai saat membayar. Perlakukan Ref ID
+          seperti kode rahasia; kalau email berbeda atau butuh bantuan, hubungi{" "}
           <Link
             href="/kontak"
             className="font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning-700"
