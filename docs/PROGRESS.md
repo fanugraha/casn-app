@@ -65,7 +65,8 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 
 ## Rilis
 - [x] Merge ke `main` (2026-12-27): `fase-3-verifikasi-webhook` + `qa-pentest-2026-12-27` (UI polish, guard sesi, `/sudah-bayar`, laporan QA) sudah digabung; build `main` lolos.
-- [ ] Publikasi produksi & tag `v1.0.0` — ikuti `docs/RILIS.md` (env Vercel, Auth/Supabase, redirect Lynk, transaksi uang nyata, form kontak, harga landing).
+- [x] Deploy Vercel production 2026-12-29: project `casn-app` Ready di **https://casn-app.vercel.app**; 4 env production terisi; header keamanan, redirect anon, 7 halaman publik lolos smoke test. Supabase Auth Site URL & Redirect URL produksi diperbarui (localhost tetap).
+- [ ] Publikasi produksi & tag `v1.0.0` — sisa item di `docs/RILIS.md`: leaked password protection, redirect Lynk → `/sudah-bayar`, transaksi uang nyata, form kontak, harga landing dinamis, smoke test terautentikasi, CHANGELOG/tag v1.0.0.
 
 ## Fase 6 — Landing & Rilis
 - [ ] Landing, Syarat & Ketentuan, Refund, Kontak, SEO dasar — **UI selesai 2026-12-20** (landing, legal, form kontak, metadata); **belum:** form kontak nyata, finalisasi teks legal owner, sitemap/SEO lanjutan.

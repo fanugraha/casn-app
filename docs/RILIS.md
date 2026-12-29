@@ -5,31 +5,33 @@ Status: **hampir siap** — kode sudah digabung ke `main` dan lolos QA/E2E; item
 ## 1. Kode & deploy web
 - [x] Branch `fase-3-verifikasi-webhook` dan `qa-pentest-2026-12-27` (berisi UI polish, guard sesi, `/sudah-bayar`, laporan QA) di-merge ke `main`.
 - [x] `npm run lint`, `npm run typecheck`, `npm run build` lolos di `main`.
-- [ ] Push `main` ke `origin` dan pastikan Vercel melakukan deploy dari `main`.
-- [ ] Isi Environment Variables Vercel **production**:
+- [x] Push `main` ke `origin`; project Vercel **`casn-app`** (akun `fajar-ari-ns-projects`) deploy dari `main` — status **Ready** (2026-12-29), URL produksi: **https://casn-app.vercel.app**.
+  - Catatan: ada project duplikat `casn-app-gwz6` di akun yang sama; gunakan `casn-app`, duplikat boleh dihapus nanti.
+- [x] Environment Variables Vercel **production** terisi (disimpan 2026-12-29):
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-  - `NEXT_PUBLIC_LYNK_CHECKOUT_URL` (link Paket Lengkap)
-  - `NEXT_PUBLIC_LYNK_CHECKOUT_URL_SATUAN` (link 1 Paket Soal)
-- [ ] Atur domain produksi (DNS + HTTPS) lalu verifikasi:
-  - `curl -I https://<domain>/` → CSP, `X-Frame-Options: DENY`, HSTS, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`, tanpa `X-Powered-By`.
-  - Anon ke `/dashboard`, `/admin`, `/profil` → redirect `/login?next=...`.
-  - `/`, `/sudah-bayar`, `/syarat`, `/refund`, `/kontak`, `/login`, `/daftar` tampil normal di HP.
+  - `NEXT_PUBLIC_LYNK_CHECKOUT_URL`
+  - `NEXT_PUBLIC_LYNK_CHECKOUT_URL_SATUAN`
+- [x] Verifikasi produksi `https://casn-app.vercel.app` (2026-12-29):
+  - Header: CSP, `X-Frame-Options: DENY`, HSTS, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`; tanpa `X-Powered-By`.
+  - `/`, `/sudah-bayar`, `/login`, `/daftar`, `/syarat`, `/refund`, `/kontak` = 200; mobile 390px tanpa overflow/page error.
+  - Anon ke `/dashboard`, `/admin`, `/profil`, `/transaksi` → 307 ke `/login?next=...`.
+- [ ] (Opsional) Pasang domain kustom + HTTPS di Vercel; bila domain berubah, perbarui juga Site URL/Redirect Supabase & redirect Lynk.
 
 ## 2. Supabase Auth & database
 - [x] Migration `0001`–`0009` diterapkan ke remote; tipe `types/database.ts` sinkron.
 - [x] Webhook Lynk aktif; `LYNK_MERCHANT_KEY` & `LYNK_EVENT_SUKSES=payment.received` benar; `test_event` 200; signature palsu 401; payload aktual cocok.
-- [ ] Supabase Dashboard → Authentication → URL Configuration:
-  - Site URL = `https://<domain>`
-  - Redirect URLs: `https://<domain>/auth/callback`
-- [ ] Aktifkan **Leaked Password Protection** (Authentication → Settings/Password Security).
-- [ ] Pastikan Google OAuth (Client ID/Secret + redirect `https://<domain>/auth/callback`) sudah aktif, **atau** sembunyikan tombol Google di login/daftar bila belum dipakai.
+- [x] Supabase Dashboard → Authentication → URL Configuration (diperbarui 2026-12-29 via `supabase config push`):
+  - Site URL = `https://casn-app.vercel.app`
+  - Redirect URLs: `https://casn-app.vercel.app/auth/callback` dan `http://localhost:3000/auth/callback`
+- [ ] Aktifkan **Leaked Password Protection** (Authentication → Settings/Password Security) — belum bisa lewat CLI, perlu toggle dashboard.
+- [x] Google OAuth terdeteksi aktif di konfigurasi remote (Client ID terisi); [ ] uji login Google end-to-end di produksi.
 - [ ] Putuskan CAPTCHA (masih backlog) / pastikan rate limit bawaan Supabase aktif untuk traffic publik.
-- [ ] Opsional: SMTP kustom bila email verifikasi/OTP akan dipakai ramai.
+- [ ] Opsional: SMTP kustom bila email verifikasi/OTP akan dipakai ramai (konfirmasi email remote sedang aktif).
 
 ## 3. Lynk.id
 - [x] Dua link checkout aktif dan sesuai harga: Paket Lengkap Rp69.000; 1 Paket Soal Rp5.000.
-- [ ] Di produk Lynk, set redirect setelah pembayaran ke `https://<domain>/sudah-bayar` (atau cantumkan tautannya di deskripsi produk).
+- [ ] Di produk Lynk, set redirect setelah pembayaran ke `https://casn-app.vercel.app/sudah-bayar` (atau cantumkan tautannya di deskripsi produk).
 - [ ] Uji **transaksi uang nyata**:
   - [ ] Paket Lengkap dari tombol website → bayar email sama → halaman menunggu redirect ke dashboard, badge Premium.
   - [ ] Paket Lengkap dibeli langsung di Lynk.id dengan email akun terdaftar → premium aktif; dengan email belum terdaftar → daftar pakai email sama → aktif otomatis.
@@ -47,7 +49,8 @@ Status: **hampir siap** — kode sudah digabung ke `main` dan lolos QA/E2E; item
 ## 5. Uji pra-rilis di production
 - [x] QA & pentest lokal + remote (RLS, header, webhook, 390/1280) — `docs/fitur/qa-pentest-2026-12-27.md`.
 - [x] Uji alur penuh E2E (gratis → Paket Lengkap simulasi webhook → eceran simulasi webhook → pembahasan → admin import 110 CSV) di build produksi lokal — laporan §9.
-- [ ] Smoke test production: daftar/login email, login Google (bila aktif), dashboard, mulai tryout, selesai, hasil, riwayat, pembahasan (premium & terkunci), `/sudah-bayar`, admin.
+- [x] Smoke test publik production (2026-12-29): `/`, `/sudah-bayar`, `/login`, `/daftar`, `/syarat`, `/refund`, `/kontak` 200 tanpa overflow/page error; header keamanan & redirect anon lolos.
+- [ ] Smoke test production terautentikasi: daftar/login email, login Google (bila aktif), dashboard, mulai tryout, selesai, hasil, riwayat, pembahasan (premium & terkunci), pembelian, admin.
 - [ ] Uji guard 1 akun 1 login lintas perangkat nyata (login akun sama di 2 browser → browser lama diarahkan ke `/login?error=sesi-berganti`, tab CAT lama berhenti menyimpan).
 - [ ] Uji HP fisik minimal 1 perangkat (390px) untuk CAT & pembayaran.
 - [ ] Uji upload gambar soal (PNG/JPG/WebP ≤5 MB) + tampil via signed URL di CAT/pembahasan.
