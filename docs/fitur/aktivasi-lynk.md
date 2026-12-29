@@ -1,51 +1,61 @@
 # Aktivasi Pembelian Lynk (Pintu 2)
 
 ## Tujuan
-Pembeli yang membayar langsung di Lynk.id tidak perlu tahu password/daftar lebih dulu. Mereka masuk lewat **satu pintu khusus** `/aktivasi`: masukkan email pembayaran → terima tautan aktivasi (magic link/OTP via Supabase Auth) → otomatis login & klaim akses. Tersedia juga tombol **Lanjut dengan Google** (email harus sama).
+Pembeli yang membayar langsung di Lynk.id tidak perlu tahu password/daftar lebih dulu. Mereka masuk lewat halaman `/aktivasi` dengan dua cara cepat:
+1. **Lanjut dengan Google** (1 klik) memakai email yang sama seperti saat membayar.
+2. **Email + Ref ID Lynk** (1 formulir) untuk email non-Google: sistem mencocokkan email + Ref ID dengan transaksi Lynk, lalu membuat sesi login otomatis.
+
+Tidak ada OTP/magic link email dan tidak butuh SMTP untuk alur ini.
 
 ## Dua pintu masuk
-1. **Pintu web (lama):** Daftar/Masuk → pilih paket di dashboard → bayar di Lynk → kembali ke halaman menunggu. Pembeli sudah login sehingga tidak perlu aktivasi ulang.
+1. **Pintu web (lama):** Daftar/Masuk → pilih paket di dashboard → bayar di Lynk → kembali ke halaman menunggu.
 2. **Pintu Lynk (`/aktivasi`):**
-   - Anonim: isi email yang dipakai saat membayar → `signInWithOtp` mengirim tautan ke `/auth/callback?next=/aktivasi`; setelah tautan diklik, sesi dibuat + diklaim (`klaim_sesi_aktif`), lalu diarahkan kembali ke `/aktivasi`.
-   - Atau klik `Lanjut dengan Google` (pakai `masukGoogle` dengan `next=/aktivasi`).
-   - Halaman `/aktivasi` saat sudah login menampilkan status: Paket Lengkap aktif, daftar 1 Paket Soal aktif, atau pembayaran eceran yang menunggu pilihan tryout.
-   - Bila ada transaksi eceran `pending_user` tanpa `tryout_id`, tampil form pilih tryout + tombol **Aktifkan tryout ini** → RPC `klaim_eceran_pending`.
-   - Bila belum ada pembelian: pesan "tunggu 1–2 menit lalu muat ulang status" + tombol muat ulang, ke Dashboard, dan Kontak.
+   - **Google:** `masukGoogle` dengan `next=/aktivasi`; setelah callback sesi diklaim (`klaim_sesi_aktif`).
+   - **Email + Ref ID:** `klaimDenganRef` memakai Supabase Admin (service role, server-only) untuk:
+     - memeriksa `transaksi` berdasarkan `ref_id`: email harus sama (case-insensitive), `jenis` bukan `tidak_diketahui`, status `pending_user` atau `diterapkan` (status `perlu_cek` ditolak dengan arahan ke Kontak);
+     - membuat tautan verifikasi internal via `auth.admin.generateLink({ type: "magiclink", email })` lalu mengarahkan browser ke `/auth/callback?token_hash=<hash>&type=<tipe>&next=/aktivasi` (bukan `action_link`, sehingga tidak ada token di URL hash);
+     - callback memverifikasi token + mengklaim sesi; user langsung masuk.
+   - Setelah login, `/aktivasi` menampilkan: Paket Lengkap aktif, daftar 1 Paket Soal aktif, transaksi eceran `pending_user` tanpa tryout + form pilih tryout (`klaim_eceran_pending`), atau state belum ada akses + muat ulang.
 
 ## Perubahan database (migration `0010_aktivasi_lynk.sql`)
-- `proses_pembayaran`: eceran (nominal ≥ harga eceran dan < harga paket) yang **tidak punya niat beli website** tidak lagi `perlu_cek`; disimpan `status = pending_user, jenis = eceran, tryout_id = null` dan mengembalikan `menunggu_pilih_tryout` (terdaftar) atau `menunggu_daftar` (email belum terdaftar). Eceran dengan niat beli tetap `diterapkan` otomatis.
-- `terapkan_transaksi_pending` (tidak diubah): eceran tanpa `tryout_id` dibiarkan `pending_user` untuk dipilih saat aktivasi; Paket Lengkap tetap diterapkan otomatis.
-- RPC baru `klaim_eceran_pending(p_ref_id, p_tryout_id)` (authenticated, security definer):
-  - cek login + `cek_sesi_aktif()` (`SESI_BERGANTI` ditolak);
-  - kunci baris transaksi, pastikan email transaksi = email akun (`BUKAN_MILIK_ANDA` bila beda);
-  - pastikan `jenis = eceran`, `status = pending_user`, `tryout_id is null`;
+- `proses_pembayaran`: eceran tanpa niat beli website tidak lagi `perlu_cek`; disimpan `pending_user` tanpa `tryout_id`, respons `menunggu_pilih_tryout` (email terdaftar) atau `menunggu_daftar` (belum terdaftar). Eceran dengan niat beli tetap `diterapkan`.
+- `terapkan_transaksi_pending`: eceran tanpa `tryout_id` dibiarkan `pending_user` untuk dipilih saat aktivasi; Paket Lengkap tetap diterapkan otomatis (termasuk oleh trigger `handle_new_user` saat akun baru dibuat).
+- RPC `klaim_eceran_pending(p_ref_id, p_tryout_id)`:
+  - cek login + `cek_sesi_aktif()` → `SESI_BERGANTI` ditolak;
+  - kunci baris transaksi; email transaksi harus = email akun (`BUKAN_MILIK_ANDA`);
+  - `jenis` harus `eceran`, status `pending_user`, `tryout_id` masih null;
   - tryout harus aktif & non-gratis; tolak bila sudah punya akses aktif (`SUDAH_AKSES`);
-  - isi `akses_eceran` + update transaksi jadi `diterapkan`, `user_id`, `tryout_id`, `diterapkan_at`; idempoten (`duplikat` untuk tryout sama, `SUDAH_DITERAPKAN` untuk tryout lain).
+  - isi `akses_eceran` + update transaksi (`diterapkan`, `user_id`, `tryout_id`, `diterapkan_at`); idempoten (`duplikat` / `SUDAH_DITERAPKAN`).
 
 ## File
 - `app/(public)/aktivasi/page.tsx` — halaman Pintu 2 (anonim & sudah login).
-- `components/auth/FormAktivasi.tsx` — form email (magic link) + Google.
+- `components/auth/FormAktivasi.tsx` — tombol Google + form Email/Ref ID.
 - `components/aktivasi/FormKlaimEceran.tsx` — pilih tryout & klaim eceran.
-- `lib/actions/aktivasi.ts` — `kirimTautanAktivasi`, `klaimEceranPending`.
-- `components/auth/InfoLynk.tsx`, `app/(public)/sudah-bayar/page.tsx`, `components/public/SitusFooter.tsx`, `app/page.tsx` — tautan/CTA diarahkan ke `/aktivasi`.
+- `lib/actions/aktivasi.ts` — `klaimDenganRef`, `klaimEceranPending`.
+- `lib/supabase/admin.ts` — klien service role server-only untuk verifikasi transaksi & generate sesi (wajib env `SUPABASE_SERVICE_ROLE_KEY`, **tidak** `NEXT_PUBLIC_*`).
+- `components/auth/InfoLynk.tsx`, `app/(public)/sudah-bayar/page.tsx`, `components/public/SitusFooter.tsx`, `app/page.tsx`.
 - `supabase/migrations/0010_aktivasi_lynk.sql`, `types/database.ts`.
 
 ## Keamanan & race condition
-- Magic link membuktikan kepemilikan email; tidak ada password yang dikirim/dibuat otomatis. Tautan hanya berlaku untuk email yang dituju, ditangani Supabase Auth; callback memvalidasi `next` dengan `safeNextPath` dan mengklaim sesi tunggal.
-- Pesan pengiriman tautan generik (tidak mengonfirmasi apakah email terdaftar) untuk mengurangi enumerasi.
-- Klaim eceran memakai `FOR UPDATE` + cek email akun + status; dua tab/klik bersamaan hanya satu yang berhasil, yang lain `duplikat`/`SUDAH_DITERAPKAN`/`SUDAH_AKSES`.
-- Tryout gratis tidak bisa diklaim dengan paket eceran; satu transaksi eceran hanya untuk satu tryout.
-- Email rate limit Supabase tetap berlaku; untuk produksi ramai disarankan SMTP kustom (Resend/Brevo/dll.) karena batas email bawaan kecil.
+- **Ref ID diperlakukan sebagai kode rahasia** (32 hex acak dari Lynk) + harus cocok dengan email transaksi; jangan bagikan struk. Email saja tidak cukup; Ref ID saja tidak cukup.
+- Transaksi `perlu_cek`/jenis tidak diketahui tidak bisa diklaim otomatis → diarahkan ke admin.
+- `generateLink` tidak mengirim email; token diverifikasi oleh `verifyOtp` di `/auth/callback` (server), lalu `klaimSesiTunggal` memastikan guard 1 sesi tetap berlaku.
+- Sesi login lama otomatis tergantikan oleh sesi hasil klaim; `SESI_BERGANTI` tetap ditolak di RPC.
+- Klaim eceran memakai `FOR UPDATE` + cek email akun + status; dua klik bersamaan hanya satu berhasil.
+- `SUPABASE_SERVICE_ROLE_KEY` hanya dibaca di server action/server module; tidak pernah dikirim ke browser/log.
+- **Risiko yang tersisa:** belum ada rate limit khusus percobaan Ref ID (Ref ID berentropi tinggi); re-login berulang dengan email + Ref ID yang sama dimungkinkan selama transaksi masih ada. Bila perlu lebih ketat: tambah rate limit per IP/email dan/atau sekali pakai + reset password.
+- SMTP kustom tetap dibutuhkan untuk email konfirmasi pendaftaran email/password & reset password biasa (bukan untuk Pintu 2).
 
 ## Verifikasi (2026-12-29)
-- Migration `0010` diterapkan ke remote; uji SQL dalam transaksi rollback lolos: eceran langsung → `menunggu_pilih_tryout` + `pending_user` tanpa tryout; klaim pemilik → `diterapkan` + akses eceran + transaksi update; klaim ulang tryout sama → `duplikat`; tryout lain → `SUDAH_DITERAPKAN`; user lain → `BUKAN_MILIK_ANDA`; tryout gratis → `TRYOUT_TIDAK_ADA`; tryout sudah dimiliki → `SUDAH_AKSES`; sesi lama → `SESI_BERGANTI`.
-- Build produksi lokal lolos lint/typecheck/build.
-- Browser: `/aktivasi` anonim 390px tampil tanpa overflow; email invalid → "Format email tidak valid"; tombol Google mengarah ke `accounts.google.com`; peserta login dengan transaksi eceran pending melihat pilihan tryout → klik Aktifkan → halaman menampilkan `Paket 1 Tryout aktif`, dashboard menampilkan badge `1 Paket Soal`; data uji dihapus & baseline dipulihkan.
-- Belum diuji: klik tautan magic link nyata dari inbox email (butuh akses inbox/SMTP) dan login Google end-to-end.
+- Build/lint/typecheck lolos.
+- Uji browser lokal dengan service role key:
+  - Email/Ref ID salah → pesan "Email atau Ref ID tidak cocok dengan transaksi pembayaran."
+  - Pembelian Paket Lengkap Rp69.000 (email baru belum terdaftar) → webhook `menunggu_daftar` → form Email+Ref ID → otomatis dibuat akun + masuk → `/aktivasi` menampilkan `Paket Lengkap aktif`; data uji dihapus.
+  - Pembelian eceran Rp5.000 (email baru) → webhook `menunggu_daftar` → klaim Email+Ref ID → `/aktivasi` menampilkan pilihan tryout → klik Aktifkan → `Paket 1 Tryout aktif` + badge `1 Paket Soal`; data uji dihapus.
+  - Tombol Google mengarah ke `accounts.google.com` (belum login Google end-to-end).
+- Belum diuji: rate limit Ref ID, login Google end-to-end, dan uji production setelah env service role ditambahkan.
 
 ## Cara uji manual
-1. Beli langsung di Lynk.id dengan email yang belum/tidak lewat website (Paket Lengkap atau 1 Paket Soal).
-2. Buka `/aktivasi` (atau klik redirect Lynk) → masukkan email pembayaran → cek inbox/Spam → klik tautan aktivasi.
-3. Untuk Paket Lengkap: `/aktivasi` menampilkan Paket Lengkap aktif → Buka Dashboard.
-4. Untuk 1 Paket Soal: `/aktivasi` meminta pilih satu tryout → klik Aktifkan → dashboard menampilkan badge `1 Paket Soal`; coba mulai tryout tersebut dan buka pembahasan setelah selesai.
-5. Coba juga tombol **Lanjut dengan Google** dengan email Google yang sama dengan email pembayaran.
+1. Beli langsung di Lynk.id (Paket Lengkap atau 1 Paket Soal) dengan email apa pun.
+2. Buka `/aktivasi` → klik **Lanjut dengan Google** (email sama) ATAU isi **email + Ref ID dari struk Lynk** → langsung masuk.
+3. Paket Lengkap: tampil aktif → Buka Dashboard. Eceran: pilih satu tryout → Aktifkan → dashboard menampilkan badge `1 Paket Soal`.

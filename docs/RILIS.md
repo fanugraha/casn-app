@@ -12,6 +12,7 @@ Status: **hampir siap** — kode sudah digabung ke `main` dan lolos QA/E2E; item
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
   - `NEXT_PUBLIC_LYNK_CHECKOUT_URL`
   - `NEXT_PUBLIC_LYNK_CHECKOUT_URL_SATUAN`
+- [x] Tambah **`SUPABASE_SERVICE_ROLE_KEY`** (secret server-only, **bukan** `NEXT_PUBLIC_*`) di Vercel production untuk fitur klaim Email + Ref ID Lynk di `/aktivasi` (disimpan 2026-12-29); jangan pernah commit/ditulis ke client.
 - [x] Verifikasi produksi `https://casn-app.vercel.app` (2026-12-29):
   - Header: CSP, `X-Frame-Options: DENY`, HSTS, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`; tanpa `X-Powered-By`.
   - `/`, `/sudah-bayar`, `/login`, `/daftar`, `/syarat`, `/refund`, `/kontak` = 200; mobile 390px tanpa overflow/page error.
@@ -27,7 +28,7 @@ Status: **hampir siap** — kode sudah digabung ke `main` dan lolos QA/E2E; item
 - [ ] Aktifkan **Leaked Password Protection** (Authentication → Settings/Password Security) — belum bisa lewat CLI, perlu toggle dashboard.
 - [x] Google OAuth terdeteksi aktif di konfigurasi remote (Client ID terisi); [ ] uji login Google end-to-end di produksi.
 - [ ] Putuskan CAPTCHA (masih backlog) / pastikan rate limit bawaan Supabase aktif untuk traffic publik.
-- [ ] **Siapkan SMTP kustom (Resend/Brevo/dll.)** untuk email magic link `/aktivasi` & verifikasi akun — batas email bawaan Supabase sangat kecil untuk produksi.
+- [ ] **SMTP kustom (Resend/Brevo/dll.)** untuk email konfirmasi pendaftaran email/password & reset password.(Pintu 2 Lynk memakai Google/Email+Ref ID, tidak butuh email OTP.)
 
 ## 3. Lynk.id
 - [x] Dua link checkout aktif dan sesuai harga: Paket Lengkap Rp69.000; 1 Paket Soal Rp5.000.
@@ -36,8 +37,8 @@ Status: **hampir siap** — kode sudah digabung ke `main` dan lolos QA/E2E; item
   - [ ] Paket Lengkap dari tombol website → bayar email sama → halaman menunggu redirect ke dashboard, badge Premium.
   - [ ] Paket Lengkap dibeli langsung di Lynk.id dengan email akun terdaftar → premium aktif; dengan email belum terdaftar → daftar pakai email sama → aktif otomatis.
   - [ ] 1 Paket Soal dari dashboard → pilih tryout → bayar email sama → badge `1 Paket Soal`, hanya tryout itu yang terbuka + pembahasan; tryout premium lain tetap terkunci.
-  - [ ] 1 Paket Soal dibeli **langsung di Lynk.id** → buka `/aktivasi` → masukkan email pembayaran → klik tautan aktivasi di email → pilih satu tryout → aktif. (Ini jalur baru Pintu 2; uji juga tombol Google dengan email sama.)
-  - [ ] Paket Lengkap dibeli langsung di Lynk.id dengan email belum terdaftar → `/aktivasi` → tautan email → daftar otomatis & premium aktif.
+  - [ ] 1 Paket Soal dibeli **langsung di Lynk.id** → buka `/aktivasi` → klik **Lanjut dengan Google** (email sama) ATAU isi **email + Ref ID** dari struk Lynk → pilih satu tryout → aktif.
+  - [ ] Paket Lengkap dibeli langsung di Lynk.id dengan email belum terdaftar → `/aktivasi` → Google atau Email+Ref ID → akun dibuat otomatis & premium aktif.
   - [ ] Kirim ulang webhook (Lynk/duplikat) → status `duplikat`, akses tidak dobel.
   - [ ] Bila menurunkan harga untuk uji: kembalikan `harga_paket`/`harga_eceran` ke nilai produksi.
 - [ ] Bersihkan transaksi uji lama berstatus `perlu_cek` bila sudah tidak diperlukan (atau terapkan manual bila memang transaksi sah).
