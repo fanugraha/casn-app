@@ -545,6 +545,10 @@ export type Database = {
       cek_sesi_aktif: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_premium: { Args: { p_uid: string }; Returns: boolean }
+      klaim_eceran_pending: {
+        Args: { p_ref_id: string; p_tryout_id: string }
+        Returns: string
+      }
       klaim_sesi_aktif: { Args: Record<PropertyKey, never>; Returns: undefined }
       lihat_pembahasan: {
         Args: { p_sesi_id: string }

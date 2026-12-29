@@ -97,6 +97,14 @@ Centang per fitur selesai; tambahkan tanggal + catatan singkat.
 - [x] Uji alur penuh E2E 2026-12-27: tryout gratis (jawab, ragu, navigasi, offline→online, refresh, selesai, hasil, riwayat, pembahasan terkunci) → Paket Lengkap via webhook simulasi 69.000 (premium aktif, Paket 2 + pembahasan, filter TIU, bottom sheet) → non-premium kembali → eceran Paket 3 via webhook simulasi 5.000 (modal, niat, halaman menunggu redirect, badge 1 Paket Soal, paket-saya, transaksi/detail, tryout + pembahasan; Paket 2 tetap terkunci) → admin import 110 CSV (110 valid, 110 tersimpan, 550 opsi) lalu cleanup 110 soal; semua data uji dihapus & state akun dikembalikan baseline. Detail di `docs/fitur/qa-pentest-2026-12-27.md` §9.
 - [ ] Uji manual lintas perangkat nyata guard 1 sesi (butuh kredensial akun uji).
 
+## Aktivasi Pembelian Lynk — Pintu 2 (2026-12-29)
+- [x] Halaman publik `/aktivasi`: form email pembayaran → tautan aktivasi Supabase Auth (`signInWithOtp`, `shouldCreateUser: true`) + tombol `Lanjut dengan Google`; callback tetap lewat `/auth/callback` (klaim sesi tunggal).
+- [x] Halaman saat sudah login menampilkan status Paket Lengkap aktif, daftar 1 Paket Soal aktif, pembayaran eceran pending + form pilih tryout, atau state belum ada akses + muat ulang.
+- [x] Migration `0010_aktivasi_lynk.sql` diterapkan ke remote: eceran langsung Lynk → `pending_user` tanpa tryout (`menunggu_pilih_tryout`/`menunggu_daftar`), RPC `klaim_eceran_pending(ref_id, tryout_id)` (cek email akun, `FOR UPDATE`, idempoten, tolak tryout gratis/sudah dimiliki/sesi lama).
+- [x] Tautan Pintu 2: `/sudah-bayar`, banner `InfoLynk` di login/daftar, catatan landing, footer (`Aktivasi Pembelian Lynk`). Teks bantuan eceran langsung diperbarui.
+- [x] Verifikasi: SQL rollback (alur klaim, kepemilikan, duplikat, lintas user, sesi lama) lolos; lint/typecheck/build lolos; browser anonim `/aktivasi` 390px tanpa overflow, validasi email, tombol Google mengarah ke accounts.google.com; peserta dengan transaksi eceran pending berhasil memilih tryout → `Paket 1 Tryout aktif` + badge `1 Paket Soal` di dashboard; data uji dihapus (baseline kembali). Detail: `docs/fitur/aktivasi-lynk.md`.
+- [ ] Uji klik magic link nyata dari inbox email (butuh akses inbox/SMTP) dan login Google end-to-end production; siapkan SMTP kustom untuk produksi ramai.
+
 ## Panduan pasca-pembayaran Lynk (2026-12-27)
 - [x] Halaman publik `/sudah-bayar`: langkah cek email pembayaran → masuk/daftar dengan email sama → buka dashboard; penjelasan Lynk tidak membuat password website + tombol Masuk/Daftar.
 - [x] Banner `InfoLynk` di `/login` & `/daftar`; tautan di footer (`Bantuan Pembayaran`) dan catatan harga landing.

@@ -27,15 +27,17 @@ Status: **hampir siap** — kode sudah digabung ke `main` dan lolos QA/E2E; item
 - [ ] Aktifkan **Leaked Password Protection** (Authentication → Settings/Password Security) — belum bisa lewat CLI, perlu toggle dashboard.
 - [x] Google OAuth terdeteksi aktif di konfigurasi remote (Client ID terisi); [ ] uji login Google end-to-end di produksi.
 - [ ] Putuskan CAPTCHA (masih backlog) / pastikan rate limit bawaan Supabase aktif untuk traffic publik.
-- [ ] Opsional: SMTP kustom bila email verifikasi/OTP akan dipakai ramai (konfirmasi email remote sedang aktif).
+- [ ] **Siapkan SMTP kustom (Resend/Brevo/dll.)** untuk email magic link `/aktivasi` & verifikasi akun — batas email bawaan Supabase sangat kecil untuk produksi.
 
 ## 3. Lynk.id
 - [x] Dua link checkout aktif dan sesuai harga: Paket Lengkap Rp69.000; 1 Paket Soal Rp5.000.
-- [ ] Di produk Lynk, set redirect setelah pembayaran ke `https://casn-app.vercel.app/sudah-bayar` (atau cantumkan tautannya di deskripsi produk).
+- [ ] Di produk Lynk, set redirect setelah pembayaran ke `https://casn-app.vercel.app/aktivasi` (atau cantumkan tautannya di deskripsi produk).
 - [ ] Uji **transaksi uang nyata**:
   - [ ] Paket Lengkap dari tombol website → bayar email sama → halaman menunggu redirect ke dashboard, badge Premium.
   - [ ] Paket Lengkap dibeli langsung di Lynk.id dengan email akun terdaftar → premium aktif; dengan email belum terdaftar → daftar pakai email sama → aktif otomatis.
   - [ ] 1 Paket Soal dari dashboard → pilih tryout → bayar email sama → badge `1 Paket Soal`, hanya tryout itu yang terbuka + pembahasan; tryout premium lain tetap terkunci.
+  - [ ] 1 Paket Soal dibeli **langsung di Lynk.id** → buka `/aktivasi` → masukkan email pembayaran → klik tautan aktivasi di email → pilih satu tryout → aktif. (Ini jalur baru Pintu 2; uji juga tombol Google dengan email sama.)
+  - [ ] Paket Lengkap dibeli langsung di Lynk.id dengan email belum terdaftar → `/aktivasi` → tautan email → daftar otomatis & premium aktif.
   - [ ] Kirim ulang webhook (Lynk/duplikat) → status `duplikat`, akses tidak dobel.
   - [ ] Bila menurunkan harga untuk uji: kembalikan `harga_paket`/`harga_eceran` ke nilai produksi.
 - [ ] Bersihkan transaksi uji lama berstatus `perlu_cek` bila sudah tidak diperlukan (atau terapkan manual bila memang transaksi sah).

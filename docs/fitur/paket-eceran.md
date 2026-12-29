@@ -51,7 +51,9 @@ Aturan:
   - `jumlah >= harga_paket` → `paket_lengkap` (`pending_user` seperti sebelumnya);
   - `harga_eceran <= jumlah < harga_paket` → `eceran`; bila ada niat beli aktif peserta → `pending_user` + `tryout_id`, lalu diterapkan; bila tidak ada → `perlu_cek` (admin);
   - nominal kurang/email kosong → `perlu_cek` dengan `jenis = tidak_diketahui`.
-- `terapkan_transaksi_pending` — loop transaksi `pending_user` milik email: paket lengkap → `profiles.premium_sampai`; eceran → upsert `akses_eceran` + tutup niat beli.
+- `terapkan_transaksi_pending` — loop transaksi `pending_user` milik email: paket lengkap → `profiles.premium_sampai`; eceran → upsert `akses_eceran` + tutup niat beli (eceran tanpa `tryout_id` dibiarkan `pending_user` untuk dipilih di `/aktivasi`).
+- `klaim_eceran_pending(ref_id, tryout_id)` (migration `0010`) — peserta login mengklaim transaksi eceran `pending_user` tanpa tryout (pembelian langsung Lynk) untuk satu tryout non-gratis; cek email akun, kunci baris, idempoten.
+- `proses_pembayaran` (migration `0010`): eceran tanpa niat beli website → `pending_user` tanpa tryout (bukan `perlu_cek`), status respons `menunggu_pilih_tryout`/`menunggu_daftar`; pembeli memilih tryout di halaman `/aktivasi` (lihat `docs/fitur/aktivasi-lynk.md`).
 - `terapkan_transaksi_manual` — sadar produk: menentukan jenis dari nominal bila belum jelas; eceran butuh akun terdaftar + tryout dari transaksi/niat aktif; menolak dengan kode jelas bila tidak bisa.
 - `mulai_tryout` — izin jika `tryout.gratis` **atau** `is_premium` **atau** `punya_akses_eceran`.
 - `lihat_pembahasan` — izin pemilik sesi selesai jika `is_premium` **atau** `punya_akses_eceran(tryout sesi)`.
@@ -63,7 +65,7 @@ Aturan:
 - Tombol beli memakai ref guard + disabled/loading; tab checkout dibuka sinkron dalam klik agar tidak diblokir popup blocker; bila pencatatan gagal tab ditutup dan pesan ditampilkan.
 - Checkout URL divalidasi hanya `http:`/`https:`.
 - Webhook tetap idempoten via `ref_id` unik; payload & signature diverifikasi sebelum RPC. Klasifikasi produk dilakukan di DB (server).
-- Ambiguitas (eceran tanpa niat beli aktif, nominal kurang, produk tidak jelas) → status `perlu_cek`, tidak pernah mengaktifkan akses otomatis.
+- Ambiguitas (nominal kurang, produk tidak jelas) → status `perlu_cek`, tidak pernah mengaktifkan akses otomatis. Eceran tanpa niat beli website bukan lagi `perlu_cek`: disimpan `pending_user` tanpa tryout dan pembeli memilih tryout lewat `/aktivasi` (email harus sama dengan email pembayaran; dikunci `FOR UPDATE` + cek kepemilikan).
 - Niat beli hanya satu aktif per peserta; bila peserta membuka checkout tryout lain sebelum membayar yang pertama, pembayaran pertama dapat tercatat untuk tryout terbaru. Ini batasan link Lynk generik; transaksi yang tidak cocok tetap bisa dikoreksi admin lewat `perlu_cek`/manual.
 - Pembahasan tetap dicek dua lapis: halaman server + RPC `lihat_pembahasan`.
 
