@@ -69,6 +69,7 @@ export function SitusFooter() {
             { href: "/login", label: "Masuk" },
             { href: "/daftar", label: "Daftar Akun" },
             { href: "/dashboard", label: "Dashboard" },
+            { href: "/aktivasi", label: "Aktivasi Pembelian Lynk" },
             { href: "/sudah-bayar", label: "Bantuan Pembayaran" },
           ]}
         />

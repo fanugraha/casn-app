@@ -15,12 +15,16 @@ const LANGKAH = [
     isi: "Akses dicocokkan dari email pembayaran di Lynk.id. Pastikan kamu ingat email tersebut; harus sama persis dengan email akun website.",
   },
   {
-    judul: "Masuk atau daftar di website",
-    isi: "Lynk.id tidak membuatkan password untuk website ini. Jika sudah punya akun, masuk dengan email dan password akunmu. Jika belum punya akun, daftar dengan email yang sama seperti saat membayar (termasuk jika memakai tombol Google).",
+    judul: "Aktifkan dengan email pembayaran",
+    isi: "Buka halaman Aktivasi Pembelian Lynk, masukkan email yang kamu pakai saat membayar, lalu klik tautan aktivasi yang dikirim ke email itu. Tidak perlu password.",
+  },
+  {
+    judul: "Atau masuk dengan akun yang sudah ada",
+    isi: "Kalau sudah punya akun website ini, kamu bisa masuk seperti biasa dengan email yang sama (termasuk tombol Google). Daftar akun baru juga boleh, asal emailnya sama dengan email pembayaran.",
   },
   {
     judul: "Buka dashboard",
-    isi: "Setelah masuk, akses Paket Lengkap aktif otomatis. Untuk pembelian 1 Paket Soal, pilih tryout dari dashboard sebelum membayar agar tryoutnya tercatat.",
+    isi: "Setelah masuk, akses Paket Lengkap aktif otomatis. Untuk 1 Paket Soal, pilih tryout saat aktivasi atau dari dashboard sebelum membayar agar tryoutnya tercatat.",
   },
 ];
 
@@ -88,27 +92,34 @@ export default function SudahBayarPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <TautanTombol href="/login?next=/dashboard" size="lg">
-              Masuk ke akun
+            <TautanTombol href="/aktivasi" size="lg">
+              Aktivasi tanpa password
             </TautanTombol>
             <TautanTombol
-              href="/daftar?next=/dashboard"
+              href="/login?next=/dashboard"
               variant="secondary"
               size="lg"
             >
-              Daftar dengan email yang sama
+              Masuk dengan password
             </TautanTombol>
           </div>
 
           <p className="text-xs text-neutral-500">
-            Sudah masuk?{" "}
+            Belum punya akun?{" "}
             <Link
-              href="/dashboard"
+              href="/daftar?next=/dashboard"
               className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
-              Buka dashboard
+              Daftar dengan email yang sama
             </Link>{" "}
-            untuk melihat status paketmu.
+            atau langsung{" "}
+            <Link
+              href="/aktivasi"
+              className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+              aktivasi lewat email
+            </Link>
+            .
           </p>
         </Card>
 
@@ -117,16 +128,17 @@ export default function SudahBayarPage() {
             Membeli 1 Paket Soal langsung di Lynk.id?
           </h2>
           <p className="text-xs leading-relaxed text-neutral-600">
-            Pembelian 1 Paket Soal perlu dicocokkan dengan tryout pilihanmu.
-            Mulai dari dashboard → pilih tryout → tombol Beli 1 Paket. Kalau
-            sudah terlanjur membayar langsung di Lynk.id, hubungi{" "}
+            Setelah aktivasi lewat email, kamu akan diminta memilih satu tryout
+            premium yang ingin dibuka (satu paket = satu tryout). Kalau mau
+            memilih dari awal, mulai dari dashboard → pilih tryout → tombol Beli
+            1 Paket. Bingung atau email pembayaran berbeda? Hubungi{" "}
             <Link
               href="/kontak"
               className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
             >
               Kontak
             </Link>{" "}
-            dengan email akun dan Ref ID agar admin mencocokkannya.
+            dengan email akun dan Ref ID.
           </p>
         </Card>
       </div>

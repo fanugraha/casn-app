@@ -464,10 +464,10 @@ export default function Home() {
               Pembayaran aman diproses melalui Lynk.id. Gunakan email yang sama
               dengan akun agar premium aktif otomatis.{" "}
               <Link
-                href="/sudah-bayar"
+                href="/aktivasi"
                 className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
               >
-                Sudah bayar di Lynk? Lihat panduan
+                Sudah bayar di Lynk? Aktivasi di sini
               </Link>
             </p>
           </div>
